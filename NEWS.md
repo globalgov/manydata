@@ -10,6 +10,7 @@
   `open_codebook()`, `data_contrast()`, `data_evolution()`, and `plot_releases()`
 - Replaced `{text2vec}` with `{quanteda}` in Suggests
 - Moved `{caret}` and `{glmnet}` to Suggests, as only `code_extend()` uses them
+- Dropped `{ggVennDiagram}` from Suggests
 - Updated CONTRIBUTING, which had long gotten out of date
 - Improved messages, warnings, and errors, which now all use `{cli}`
 - Renamed the test files to `test-<R file>.R`
@@ -39,6 +40,9 @@
 
 ## Comparing
 
+- Improved `compare_overlap()`, which no longer needs `{ggVennDiagram}`
+  - Its `plot()` method draws the upset plot with `{ggplot2}`
+  - The size of each dataset is shown beside its name
 - Fixed `compare_diff()` matching units by row order instead of by ID
   - Numbers of different widths no longer count as different
 - Fixed `compare_missing()`

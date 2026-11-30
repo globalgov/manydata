@@ -129,21 +129,21 @@ find_date <- function(x, type) {
 #' That is, all datasets in the datacube are used.
 #' @param key A variable key to join datasets.
 #' 'manyID' by default.
-#' @importFrom dplyr select rename_with as_tibble
 #' @importFrom purrr map
-#' @examplesIf requireNamespace("ggVennDiagram", quietly = TRUE)
-#' \donttest{
+#' @examples
 #' compare_overlap(emperors, key = "ID")
 #' plot(compare_overlap(emperors, key = "ID"))
-#' }
 #' @return
-#' `compare_overlap()` returns a tibble with information about each dataset
-#' and the number of overlapping observations.
+#' `compare_overlap()` returns a list with the keys of each dataset,
+#' of class `compare_overlap`.
+#' Its `plot()` method draws an upset plot:
+#' a bar for each combination of datasets that share observations,
+#' with the datasets of each combination marked by dots below,
+#' and the number of observations in each dataset beside its name.
 #' @export
 compare_overlap <- function(datacube, dataset = "all", key = NULL) {
   name <- db_name <- NULL
   if(is.null(key)) key <- getID(datacube)
-  thisRequires("ggVennDiagram")
   if (any(dataset != "all")) {
     if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
@@ -163,20 +163,61 @@ compare_overlap <- function(datacube, dataset = "all", key = NULL) {
   out
 }
 
-#' @importFrom stringr word
-#' @importFrom purrr map
 #' @export
 plot.compare_overlap <- function(x, ...) {
-  thisRequires("ggVennDiagram")
-  # datacube <- get(stringr::word(names(x[1]),-1))
-  # dataset <- grep("\\.\\.", unique(unname(unlist(x[,1]))),
-  #                 value = TRUE, invert = TRUE)
-  # key <- stringr::word(names(x[2]),-1)
-  # if (length(names(datacube)) != length(dataset)) {
-  #   datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
-  # }
-  # out <- purrr::map(datacube, key)
-  ggVennDiagram::ggVennDiagram(x, force_upset = TRUE)
+  # Which datasets hold each key
+  sets <- lapply(x, function(k) unique(as.character(k[!is.na(k)])))
+  keys <- unique(unlist(sets))
+  member <- vapply(sets, function(s) keys %in% s, logical(length(keys)))
+  member <- matrix(member, nrow = length(keys))
+  # Count the keys in each combination of datasets, largest first
+  pattern <- apply(member, 1, function(r) paste(as.integer(r), collapse = ""))
+  counts <- sort(table(pattern), decreasing = TRUE)
+  n_sets <- length(sets)
+  step <- max(counts) * 0.12
+  bars <- data.frame(Intersection = seq_along(counts),
+                     Count = as.numeric(counts))
+  # The dot matrix sits below the bars, one row per dataset
+  dots <- expand.grid(Intersection = seq_along(counts), Set = seq_len(n_sets))
+  dots$Member <- substr(names(counts)[dots$Intersection],
+                        dots$Set, dots$Set) == "1"
+  dots$y <- -step * dots$Set
+  links <- do.call(rbind, lapply(split(dots[dots$Member, ],
+                                       dots$Intersection[dots$Member]),
+                                 function(d) data.frame(Intersection = d$Intersection[1],
+                                                        ymin = min(d$y), ymax = max(d$y))))
+  ticks <- pretty(c(0, max(counts)))
+  ticks <- ticks[ticks <= max(counts)]
+  set_labels <- paste0(names(sets), " (", lengths(sets), ")")
+  ggplot2::ggplot() +
+    ggplot2::geom_col(data = bars, ggplot2::aes(x = .data$Intersection,
+                                                y = .data$Count),
+                      fill = "grey30", width = 0.7) +
+    ggplot2::geom_text(data = bars, ggplot2::aes(x = .data$Intersection,
+                                                 y = .data$Count,
+                                                 label = .data$Count),
+                       vjust = -0.4, size = 3) +
+    ggplot2::geom_segment(data = links,
+                          ggplot2::aes(x = .data$Intersection,
+                                       xend = .data$Intersection,
+                                       y = .data$ymin, yend = .data$ymax),
+                          linewidth = 1, colour = "grey30") +
+    ggplot2::geom_point(data = dots, ggplot2::aes(x = .data$Intersection,
+                                                  y = .data$y,
+                                                  colour = .data$Member),
+                        size = 3) +
+    ggplot2::scale_colour_manual(values = c(`TRUE` = "grey30",
+                                            `FALSE` = "grey85"),
+                                 guide = "none") +
+    ggplot2::scale_y_continuous(breaks = c(-step * seq_len(n_sets), ticks),
+                                labels = c(set_labels, ticks),
+                                expand = ggplot2::expansion(mult = c(0.05, 0.1))) +
+    ggplot2::labs(x = "Observations shared by each combination of datasets",
+                  y = NULL) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(axis.text.x = ggplot2::element_blank(),
+                   panel.grid.major.x = ggplot2::element_blank(),
+                   panel.grid.minor = ggplot2::element_blank())
 }
 
 #' Compare missing observations for 'many' data

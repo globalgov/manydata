@@ -51,7 +51,6 @@ Suggests:
     readr,
     knitr,
     rmarkdown,
-    ggVennDiagram,
     rlang,
     quanteda
 Encoding: UTF-8

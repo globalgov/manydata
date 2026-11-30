@@ -81,7 +81,6 @@ importFrom(dplyr,
   mutate_at,
   relocate,
   rename,
-  rename_with,
   select,
   semi_join,
   starts_with,
@@ -113,8 +112,7 @@ importFrom(stringr,
   str_remove,
   str_remove_all,
   str_replace_all,
-  str_split,
-  word
+  str_split
 )
 importFrom(tidyr,
   drop_na,

@@ -38,11 +38,18 @@ test_that("compare_dimensions() returns the correct output format", {
 })
 
 test_that("compare_overlap() and return the correct output format", {
-  skip_if_not_installed("ggVennDiagram")
   db <- compare_overlap(emperors, key = "ID")
   expect_type(db, "list")
-  pl <- plot(db)
-  expect_true(inherits(pl, c("ggplot", "ggplot2::ggplot", "upset_plot")))
+  expect_s3_class(plot(db), "ggplot")
+})
+
+test_that("plot.compare_overlap() counts the keys in each combination of datasets", {
+  pl <- plot(compare_overlap(fx_cube, key = "ID"))
+  bars <- ggplot2::layer_data(pl, 1)
+  # b and c are in both datasets; a and d in one each
+  expect_equal(sort(bars$y, decreasing = TRUE), c(2, 1, 1))
+  expect_true(all(c("First (3)", "Second (3)") %in%
+                    ggplot2::ggplot_build(pl)$layout$panel_params[[1]]$y$get_labels()))
 })
 
 test_that("compare_missing() and plot_missing() returns the correct output format", {

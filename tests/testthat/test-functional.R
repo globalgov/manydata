@@ -76,7 +76,6 @@ test_that("every compare_*() function on datacubes accepts every fixture", {
                         message = label)
       expect_true(inherits(out, c(fn, "tbl_df")), label = label)
       if (!is.null(utils::getS3method("plot", fn, optional = TRUE))) {
-        if (fn == "compare_overlap") skip_if_not_installed("ggVennDiagram")
         expect_s3_class(plot(out), "ggplot")
       }
     }

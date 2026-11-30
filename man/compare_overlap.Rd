@@ -17,8 +17,12 @@ That is, all datasets in the datacube are used.}
 'manyID' by default.}
 }
 \value{
-\code{compare_overlap()} returns a tibble with information about each dataset
-and the number of overlapping observations.
+\code{compare_overlap()} returns a list with the keys of each dataset,
+of class \code{compare_overlap}.
+Its \code{plot()} method draws an upset plot:
+a bar for each combination of datasets that share observations,
+with the datasets of each combination marked by dots below,
+and the number of observations in each dataset beside its name.
 }
 \description{
 Compare the overlap between datasets in 'many' datacubes
@@ -28,12 +32,8 @@ Compare the overlap between datasets in 'many' datacubes
 in each dataset in a 'many' datacube.
 }
 \examples{
-\dontshow{if (requireNamespace("ggVennDiagram", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-\donttest{
 compare_overlap(emperors, key = "ID")
 plot(compare_overlap(emperors, key = "ID"))
-}
-\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other compare_:
