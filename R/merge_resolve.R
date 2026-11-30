@@ -1,6 +1,6 @@
 #' Resolving multiple observations of the same variable into one
 #' @description
-#'   This family of functions provides row-wise summarization for 
+#'   This family of functions provides row-wise summarisation for 
 #'   data frames or tibbles, 
 #'   returning a single value per row based on specified columns.
 #'   They are useful for tasks like extracting typical or summary values from

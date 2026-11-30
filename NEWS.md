@@ -13,6 +13,7 @@
 - Updated CONTRIBUTING, which had long gotten out of date
 - Improved messages, warnings, and errors, which now all use `{cli}`
 - Renamed the test files to `test-<R file>.R`
+- Added a word list for the spell check, which now uses British English
 - Improved the tests with shared fixtures, functional tests, and mutation testing
   - Coverage rose from 63% to 90%
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
@@ -94,7 +95,7 @@
 
 ## Data
 
-- Fixed invalid date in `emperors$UNRV` causing an error in `consolidate()` eg
+- Fixed invalid date in `emperors$UNRV` causing an error in `consolidate()`
 
 # manydata 1.1.3
 
@@ -200,7 +201,7 @@ should be included; unlike base R, by default missing values are excluded
 - Improved `pluck()`
   - Function now wraps `dplyr::pluck()` but adds a citation prompt
 - Improved `consolidate()`
-  - Improved useability with `{cli}` progress messages and success alerts
+  - Improved usability with `{cli}` progress messages and success alerts
   - Improved speed using `{dtplyr}` in place of `dplyr::full_join()` (closes #288)
     - `{duckplyr}` considered: faster, but couldn't handle `mdate` class
     - `{collapse}` considered: even faster, but inconsistent output
@@ -269,7 +270,7 @@ should be included; unlike base R, by default missing values are excluded
 ## Connection
 
 * Renamed and updated 'call_' family of functions
-  * Closed #250, #251, and #262 by renaming `get_packages()` to `call_packages()` and updating how the function works and look up packages, version updates, and availailabity
+  * Closed #250, #251, and #262 by renaming `get_packages()` to `call_packages()` and updating how the function works and look up packages, version updates, and availability
   * Closed #269 and # by adding a `call_sources()` function that displays sources and variable changes for datasets in datacubes 
   * Closed #271 by updating the `retrieve_` family of functions to `call_` functions
   * Closed #283 by renaming `plot_releases()` to `call_releases`

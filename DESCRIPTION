@@ -55,6 +55,7 @@ Suggests:
     rlang,
     quanteda
 Encoding: UTF-8
+Language: en-GB
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/Needs/build: 
