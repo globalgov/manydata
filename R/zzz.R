@@ -8,6 +8,9 @@
   invisible()
 }
 
+# Cache for values that are slow to find, kept for the session
+.manydata_cache <- new.env(parent = emptyenv())
+
 # defining global variables more centrally
 utils::globalVariables(c("Dataset","Source","URL","Mapping",":=",".","value",
                          "emb_texts","probability","current","suggestion",

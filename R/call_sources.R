@@ -192,23 +192,21 @@
 NULL
 
 #' @rdname call_sources
-#' @param x A datacube or dataset
+#' @param x A datacube or dataset,
+#'   e.g. `emperors`, `manystates::states`, or `manystates::states$COW`.
+#'   Naming the package helps the function find the information
+#'   where the package is not loaded.
 #' @export
 call_sources <- function(x){
-  if(is.list(x)) datacube <- deparse(substitute(x)) else 
-    datacube <- as.character(x)
-  if(grepl("::", datacube)){
-    datacube <- strsplit(datacube, "::")[[1]][2]
+  if(is.list(x)) cube <- deparse(substitute(x)) else
+    cube <- as.character(x)
+  cube <- .parse_cube(cube)
+  cinfo <- find_info(paste0("info_", cube$datacube), pkg = cube$pkg)
+  if(is.null(cinfo)){
+    .no_info(cube)
+    return(invisible())
   }
-  if(grepl("\\$", datacube)){
-    dataset <- strsplit(datacube, "\\$")[[1]]
-    datacube <- dataset[1]
-    dataset <- dataset[2]
-  } else dataset <- NULL
-  infos <- paste0("info_",datacube)
-  cinfo <- find_info(infos)
-  if(is.null(cinfo)) return(invisible())
-  if(!is.null(dataset)) cinfo <- dplyr::filter(cinfo, Dataset == dataset)
+  if(!is.null(cube$dataset)) cinfo <- dplyr::filter(cinfo, Dataset == cube$dataset)
   if(length(cinfo)==0) cli::cli_abort("Sorry, no information found for {x}.")
   cinfo
 }
@@ -220,23 +218,18 @@ call_sources <- function(x){
 #' @export
 call_citations <- function(x, output = c("console","help")){
   if(is.list(x)){
-    datacube <- deparse(substitute(x))
-  } else datacube <- as.character(x)
-  if(grepl("::", datacube)){
-    datacube <- strsplit(datacube, "::")[[1]][2]
+    cube <- deparse(substitute(x))
+  } else cube <- as.character(x)
+  cube <- .parse_cube(cube)
+  output <- match.arg(output)
+  cinfo <- find_info(paste0("info_", cube$datacube), pkg = cube$pkg)
+  if(is.null(cinfo)){
+    if(output == "console") .no_info(cube)
+    return(invisible())
   }
-  if(grepl("\\$", datacube)){
-    dataset <- strsplit(datacube, "\\$")[[1]]
-    datacube <- dataset[1]
-    dataset <- dataset[2]
-  } else dataset <- NULL
-  infos <- paste0("info_",datacube)
-  cinfo <- find_info(infos)
-  if(is.null(cinfo)) return(invisible())
-  if(!is.null(dataset)) cinfo <- dplyr::filter(cinfo, Dataset == dataset)
+  if(!is.null(cube$dataset)) cinfo <- dplyr::filter(cinfo, Dataset == cube$dataset)
   if(length(cinfo)==0) cli::cli_abort("Sorry, no citation data found for {x}.")
 
-  output <- match.arg(output)
   if(output == "console"){
     if(nrow(cinfo)>1)
       cat("Please cite the included datasets: \n") else 
@@ -247,17 +240,69 @@ call_citations <- function(x, output = c("console","help")){
   }
 }
 
-find_info <- function(infos, pkgs = c("manydata", "manystates", "manytreaties", "manyios")) {
-  pkgs <- pkgs[pkgs %in% loadedNamespaces()]
-  for (pkg in pkgs) {
-    env <- asNamespace(pkg)
-    val <- get0(infos, envir = env, inherits = FALSE)
-    if (!is.null(val)) {
-      # message("Found in: ", pkg)
-      return(val)
-    }
+# Splits a call such as "manystates::states$COW" into its package,
+# datacube, and dataset
+.parse_cube <- function(cube){
+  pkg <- dataset <- NULL
+  if(grepl("::", cube)){
+    parts <- strsplit(cube, ":::?")[[1]]
+    pkg <- parts[1]
+    cube <- parts[2]
   }
-  # warning("No information found.")
-  return(NULL)
+  if(grepl("\\$", cube)){
+    parts <- strsplit(cube, "\\$")[[1]]
+    cube <- parts[1]
+    dataset <- parts[2]
+  }
+  list(pkg = pkg, datacube = cube, dataset = dataset)
 }
 
+.no_info <- function(cube){
+  if(is.null(cube$pkg)){
+    cli::cli_inform(c("No source information found for {.val {cube$datacube}}.",
+                      "i" = "If the datacube is in a package, name the package,
+                      e.g. {.code call_sources(<package>::{cube$datacube})}."))
+  } else {
+    cli::cli_inform("No source information found for {.val {cube$datacube}}
+                    in {.pkg {cube$pkg}}.")
+  }
+}
+
+# Looks for an `info_<datacube>` object, and stops at the first match:
+# 1. in the package that the user named, if it is installed;
+# 2. in every loaded namespace, manydata first;
+# 3. in the installed packages that depend on manydata.
+find_info <- function(infos, pkg = NULL) {
+  if (!is.null(pkg) && requireNamespace(pkg, quietly = TRUE)) {
+    val <- get0(infos, envir = asNamespace(pkg), inherits = FALSE)
+    if (!is.null(val)) return(val)
+  }
+  loaded <- unique(c("manydata", loadedNamespaces()))
+  for (p in loaded) {
+    val <- get0(infos, envir = asNamespace(p), inherits = FALSE)
+    if (!is.null(val)) return(val)
+  }
+  for (p in setdiff(.manydata_dependents(), loaded)) {
+    if (requireNamespace(p, quietly = TRUE)) {
+      val <- get0(infos, envir = asNamespace(p), inherits = FALSE)
+      if (!is.null(val)) return(val)
+    }
+  }
+  NULL
+}
+
+# The installed packages that depend on manydata,
+# found once in each session because the search reads every library
+.manydata_dependents <- function() {
+  if (is.null(.manydata_cache$dependents)) {
+    pkgs <- setdiff(.packages(all.available = TRUE), "manydata")
+    uses <- vapply(pkgs, function(p) {
+      desc <- system.file("DESCRIPTION", package = p)
+      if (desc == "") return(FALSE)
+      fields <- read.dcf(desc, fields = c("Depends", "Imports"))
+      any(grepl("\\bmanydata\\b", fields))
+    }, logical(1))
+    .manydata_cache$dependents <- pkgs[uses]
+  }
+  .manydata_cache$dependents
+}

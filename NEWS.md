@@ -12,6 +12,13 @@
 - Updated CONTRIBUTING, which had long gotten out of date
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
 
+## Calling
+
+- Improved how `call_sources()` and `call_citations()` find source information
+  - They look first in the package named, as in `manystates::states`
+  - They then look in all loaded packages and installed packages that depend on manydata
+  - They give a message when they find nothing
+
 ## Comparing
 
 - Fixed `compare_dimensions()` with `{messydates}` 1.2.0
