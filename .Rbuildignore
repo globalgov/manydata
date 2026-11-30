@@ -20,3 +20,4 @@
 ^.RDataTmp$
 ^Resolve Function Name\..*$
 ^development$
+^Rplots\.pdf$

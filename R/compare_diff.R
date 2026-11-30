@@ -12,12 +12,10 @@
 
 #' @rdname compare_diff
 #' @examples
-#' \dontrun{
 #' df1 <- data.frame(ID = 1:5, Value = letters[1:5])
 #' df2 <- data.frame(ID = 3:7, Value = letters[3:7])
 #' compare_new(df1, df2)
 #' compare_new(df1, df1)
-#' }
 #' @export
 compare_new <- function(.data1, .data2, by = "ID"){
   

@@ -14,6 +14,7 @@
 - Improved messages, warnings, and errors, which now all use `{cli}`
 - Renamed the test files to `test-<R file>.R`
 - Added a word list for the spell check, which now uses British English
+- Updated the examples of `compare_new()` and `find_year()`, which now run
 - Improved the tests with shared fixtures, functional tests, and mutation testing
   - Coverage rose from 63% to 90%
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`

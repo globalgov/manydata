@@ -47,10 +47,7 @@ find_common_ID <- function(..., id_col = "ID"){
 #' @return A character vector with condensed dates
 #' @import stringr
 #' @examples
-#' \dontrun{
-#' IEADB <- dplyr::slice_sample(manyenviron::agreements$IEADB, n = 10)
-#' code_dates(IEADB$Title)
-#' }
+#' find_year(c("2001-01-01", "1999-05-05:1999-06-06", "2010"))
 #' @export
 find_year <- function(date) {
   # Step 1: collapse dates
