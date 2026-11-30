@@ -2,6 +2,7 @@
 
 ## Package
 
+- Changed the licence of the code from CC BY 4.0 to MIT
 - Removed functions that were deprecated or defunct before 2026:
   `coalesce_compatible()`, `network_map()`, `db_plot()`, `db_comp()`,
   `retrieve_bilaterals()`, `retrieve_multilaterals()`, `retrieve_links()`,

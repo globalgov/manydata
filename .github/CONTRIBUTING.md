@@ -500,7 +500,10 @@ Once the pull request into `main` passes its checks:
    its own release must come first, and must require the `{manydata}` version
    it needs (`manydata (>= x.y.z)`).
 5. Write `cran-comments.md` from the results of these checks, not from the last release:
-   the environments that were really tested, the counts of errors, warnings, and notes,
+   the local environment and the three GitHub runners of [prchecks.yml](workflows/prchecks.yml),
+   each with its current operating system and R version
+   (submit only a version that has passed those checks),
+   the counts of errors, warnings, and notes,
    the full text of each note with a sentence on why it is acceptable,
    and the result for each reverse dependency.
 6. CRAN notes a package with more than six releases in the past 180 days.
