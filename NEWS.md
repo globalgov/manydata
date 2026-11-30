@@ -10,6 +10,11 @@
 
 ## Package
 
+- Removed functions that were deprecated or defunct before 2026:
+  `coalesce_compatible()`, `network_map()`, `db_plot()`, `db_comp()`,
+  `retrieve_bilaterals()`, `retrieve_multilaterals()`, `retrieve_links()`,
+  `retrieve_membership_list()`, `data_source()`, `get_packages()`,
+  `open_codebook()`, `data_contrast()`, `data_evolution()`, and `plot_releases()`
 - Replaced `{text2vec}` with `{quanteda}` in Suggests
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
   - `consolidate()` and the `resolve_*()` functions compare the whole class, and no longer give an error
