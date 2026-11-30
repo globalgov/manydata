@@ -91,10 +91,7 @@ importFrom(dplyr,
 importFrom(dtplyr,lazy_dt)
 importFrom(httr,
   GET,
-  content,
-  http_error,
-  stop_for_status,
-  warn_for_status
+  content
 )
 importFrom(jsonlite,fromJSON)
 importFrom(messydates,as_messydate)

@@ -408,6 +408,8 @@ or the pull request description.
   as in `NEWS.md`.
 - Merges into `main` trigger [pushrelease.yml](workflows/pushrelease.yml):
   check, version tag, GitHub release with binaries, then the pkgdown website.
+  Every merge into `main` is a GitHub release, but not every GitHub release
+  goes to CRAN: intermediate versions can be released on GitHub only.
 - No workflow runs on a pull request comment, as a comment trigger can run with
   a write token for any commenter.
   Run `devtools::document()` and `styler::style_pkg()` locally, and commit the result.
@@ -472,8 +474,9 @@ Once the pull request into `main` passes its checks:
 6. CRAN notes a package with more than six releases in the past 180 days.
    Count the releases on CRAN and in its archive before submitting,
    and say why the release cannot wait if the note will occur.
-7. Submit with `devtools::submit_cran()`, and tag the release only once CRAN has
-   accepted it, since the version may have to move if CRAN asks for changes.
+7. Submit with `devtools::submit_cran()`.
+   If CRAN asks for changes, make them on `develop`, bump the patch version,
+   and release again, since the version that CRAN refused already has its tag.
 
 ## Git for new contributors
 

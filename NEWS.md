@@ -16,6 +16,13 @@
 
 ## Calling
 
+- Improved how `call_packages()` and `call_releases()` use the GitHub API
+  - Answers are kept for the session, so repeated calls do not count again
+  - A `GITHUB_PAT` is used where set, which raises the rate limit
+  - The rate limit error says when the limit resets
+- Fixed `call_packages()` with several package names
+  - `"owner/pkg"` no longer also installs `"globalgov/pkg"`
+  - A failed install names the package and how to install it
 - Improved how `call_sources()` and `call_citations()` find source information
   - They look first in the package named, as in `manystates::states`
   - They then look in all loaded packages and installed packages that depend on manydata
