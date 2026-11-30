@@ -264,10 +264,42 @@ Name a test file `test-<R file>.R`, e.g. `test-merge_consolidate.R`.
 Where one R file needs several test files, add a suffix,
 e.g. `test-data_emperors_UNRV.R`.
 
-- Test on `emperors` and on at least one small datacube built in the test,
+- Test on `emperors` and on the fixtures in `tests/testthat/helper-fixtures.R`,
   so that a function is not tested only on the data it was written for.
-- Do not download data in a test without `skip_on_cran()` and `skip_if_offline()`.
+  `fx_cube` has units in one dataset only, a conflict, an agreement,
+  missing values, and imprecise dates; `fx_cube_key` is the same with
+  the key `stateID`; `fx_conflicts` holds conflicting values, with a row
+  that has none. Work out expected values by hand on these fixtures,
+  and say how in a comment.
+- Test what a function gives, not how its messages are worded.
+  `expect_message()` and `expect_error()` check that the condition comes,
+  plus at most one key word: the argument, variable, or object it names,
+  e.g. `expect_error(find_ID(df), "ID")`.
+  Check the whole wording only where the wording is what the user needs,
+  e.g. the advice to set `GITHUB_PAT`.
+- Do not call GitHub or other services in a test.
+  Mock the call with `local_mocked_bindings()`, as `test-call_packages.R` does
+  for `httr::GET()`, `.github_get()`, and `.installed_version()`.
 - Do not commit files that a test writes, such as `Rplots.pdf`.
+
+`tests/testthat/test-functional.R` sweeps each family of functions over the
+fixtures, and checks the rules of the family: every `score_*()` function gives
+one number per dataset, every `resolve_*()` function gives one value per row,
+every `compare_*()` function on datacubes accepts every fixture and plots,
+and `consolidate()` keeps the units that each join implies.
+It finds the members of a family by their prefix,
+so a new exported function is tested there without a new test.
+Where a new member needs an argument that the others do not,
+add it to the argument map of its family rather than writing a one-off test.
+
+Coverage shows which lines no test runs: `covr::package_coverage()`.
+Mutation testing shows which lines the tests run but do not check:
+`Rscript development/mutation.R` changes one operator at a time
+(`<` to `<=`, `&&` to `||`, `TRUE` to `FALSE`, and so on) in the core files,
+runs the related tests, and lists each change that no test notices.
+Run it before a minor release, and write a test for each survivor that
+changes behaviour a user can see.
+The results go to `development/mutation-results.csv`, which is not committed.
 
 ### Datasets and identifiers
 

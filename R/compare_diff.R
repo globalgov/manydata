@@ -59,18 +59,21 @@ compare_diff <- function(.data1, .data2, by = "ID",
     by <- find_common_ID(.data1, .data2)
   }
   
-  mat1 <- as.matrix(.data1)
-  rownames(mat1) <- .data1[[by]]
-  mat2 <- as.matrix(.data2)
-  rownames(mat2) <- .data2[[by]]
-  
-  mat1 <- mat1[rownames(mat1) %in% rownames(mat2), ]
-  mat2 <- mat2[rownames(mat2) %in% rownames(mat1), ]
-  mat1 <- mat1[!duplicated(rownames(mat1)), ]
-  mat2 <- mat2[!duplicated(rownames(mat1)), ]
-  
-  mat1 <- mat1[,colnames(mat1) %in% colnames(mat2)]
-  mat2 <- mat2[,colnames(mat2) %in% colnames(mat1)]
+  # Compare as text, so that numbers are not padded to different widths
+  as_text <- function(df) {
+    mat <- as.matrix(dplyr::mutate(df, dplyr::across(dplyr::everything(),
+                                                     as.character)))
+    rownames(mat) <- df[[by]]
+    mat[!duplicated(rownames(mat)), , drop = FALSE]
+  }
+  mat1 <- as_text(.data1)
+  mat2 <- as_text(.data2)
+
+  # Line up the same units and variables in both datasets
+  shared <- intersect(rownames(mat1), rownames(mat2))
+  cols <- intersect(colnames(mat1), colnames(mat2))
+  mat1 <- mat1[shared, cols, drop = FALSE]
+  mat2 <- mat2[shared, cols, drop = FALSE]
   
   allDiffs <- mat1 != mat2
   allDiffs[is.na(allDiffs)] <- FALSE
@@ -78,8 +81,8 @@ compare_diff <- function(.data1, .data2, by = "ID",
   out <- mat1
   out[!allDiffs] <- NA
   # exclude <- c("Title","Coder","Comments")
-  out <- out[rowSums(!is.na(out[ , !(colnames(out) %in% exclude)])) > diff_threshold, ]
-  out <- out[,colnames(out) != by]
+  out <- out[rowSums(!is.na(out[ , !(colnames(out) %in% exclude), drop = FALSE])) > diff_threshold, , drop = FALSE]
+  out <- out[, colnames(out) != by, drop = FALSE]
   out
 
   # Find differences

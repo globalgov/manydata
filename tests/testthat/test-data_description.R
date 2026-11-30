@@ -1,6 +1,6 @@
 battles <- messydates::battles
 test_that("report function work properly", {
-  expect_error(mreport("a"), "must be a data frame or tibble")
+  expect_error(mreport("a"), "data")
   report <- mreport(battles)
   column <- c("Battle", "Date", "Parties", "US_party", "N_actors")
   type <- c("character", "mdate", "character", "numeric", "numeric")
@@ -21,4 +21,16 @@ test_that("report function work properly", {
   expect_equal(report$Missing, missing)
   expect_equal(report$MissingPer, missingp)
   expect_length(mreport(battles), 7)
+})
+
+test_that("mreport() reports each dataset of a datacube, and prints a table", {
+  out <- mreport(fx_cube)
+  expect_named(out, names(fx_cube))
+  expect_s3_class(out$First, "mreport")
+  expect_output(print(out$First), "Begin")
+  expect_output(print(out$First), "mdate")
+})
+
+test_that("describe_datacube() names the datacube and its datasets", {
+  expect_match(describe_datacube(fx_cube), "fx_cube.*First.*Second")
 })

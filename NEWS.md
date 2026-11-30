@@ -12,6 +12,8 @@
 - Updated CONTRIBUTING, which had long gotten out of date
 - Improved messages, warnings, and errors, which now all use `{cli}`
 - Renamed the test files to `test-<R file>.R`
+- Improved the tests with shared fixtures, functional tests, and mutation testing
+  - Coverage rose from 63% to 90%
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
 
 ## Calling
@@ -20,8 +22,11 @@
   - Answers are kept for the session, so repeated calls do not count again
   - A `GITHUB_PAT` is used where set, which raises the rate limit
   - The rate limit error says when the limit resets
-- Fixed `call_packages()` with several package names
+- Fixed `call_packages()`
+  - Several package names are installed in turn
   - `"owner/pkg"` no longer also installs `"globalgov/pkg"`
+  - A package that is not installed no longer gives an error
+  - Nothing is installed where nobody can answer the question
   - A failed install names the package and how to install it
 - Improved how `call_sources()` and `call_citations()` find source information
   - They look first in the package named, as in `manystates::states`
@@ -30,17 +35,33 @@
 
 ## Comparing
 
+- Fixed `compare_diff()` matching units by row order instead of by ID
+  - Numbers of different widths no longer count as different
+- Fixed `compare_missing()`
+  - It gave the wrong class after an `mdate` variable
+  - It reported its own `Dataset` column as a variable
+- Fixed `compare_categories()` erroring on a long datacube expression
 - Fixed `compare_dimensions()` with `{messydates}` 1.2.0
   - Missing dates are left out of the earliest and latest dates
 
 ## Consolidating
 
+- Fixed `consolidate()` applying a named rule to every variable
+  - E.g. `resolve = c(Value = "max")` changed all the variables
+- Fixed `consolidate()` erroring on a long datacube expression
+- Fixed the `resolve_*()` functions for rows with no values
+  - `resolve_min()` and `resolve_max()` gave `Inf`
+  - `resolve_mode()` and `resolve_random()` dropped the row
+  - `resolve_precision()` gave a list
 - Fixed `consolidate()` and the `resolve_*()` functions with `{messydates}` 1.2.0
   - They compare the whole class, and no longer give an error
   - The `precision()` methods take `...`, as the `{messydates}` generic does
 
 ## Wrangling
 
+- Fixed `find_ID()` and `find_common_ID()` giving `NA` where no ID column is found
+  - `find_common_ID()` also works where the data frames share several ID columns
+- Fixed `find_duplicates()` on a data frame of one column
 - Fixed `mreport()` with `{messydates}` 1.2.0
   - It gives one type for each variable, its first class
 

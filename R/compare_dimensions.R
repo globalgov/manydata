@@ -229,9 +229,10 @@ compare_missing <- function(datacube, dataset = "all", variable = "all") {
   out <- purrr::map(datacube, .extract_if_present, all_variables)
   for (n in names(out)) out[[n]]['Dataset'] = n
   out <- do.call(rbind, lapply(out, function(x) {
-    varnames <- names(x)
     dataset <- x[['Dataset']][1]
-    datatype <- unlist(lapply(x, class))
+    x <- x[names(x) != "Dataset"]
+    varnames <- names(x)
+    datatype <- vapply(x, function(z) class(z)[1], character(1))
     counts   <- unlist(lapply(x, length))
     mvalues    <- unlist(lapply(x, function(z) sum(is.na(z))))
     mvaluesper <- round((mvalues / counts) * 100, 2)
@@ -316,7 +317,7 @@ compare_categories <- function(datacube,
     cli::cli_abort("{.arg key} must name a variable in every dataset of the datacube.")
   }
   # Step 2: check if multiple keys for memberships' datacubes
-  if (grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE) &
+  if (any(grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE)) &&
       length(key) == 1) {
     cli::cli_abort(c("A memberships datacube needs two keys.",
                      "i" = "E.g. {.code key = c(\"manyID\", \"stateID\")}."))

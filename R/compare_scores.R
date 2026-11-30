@@ -113,7 +113,7 @@ score_date_consistency <- function(df) {
   invalid_dates <- test$End <= test$Begin
   percent_invalid <- sum(invalid_dates)/nrow(df)
   if(percent_invalid > 0){
-    cli::cli_inform(c("There {?is/are} {sum(invalid_dates)} potentially invalid date pair{?s} (End <= Begin).",
+    cli::cli_inform(c("There {cli::qty(sum(invalid_dates))}{?is/are} {sum(invalid_dates)} potentially invalid date pair{?s} (End <= Begin).",
                       "i" = "This is {round(percent_invalid * 100, 2)}% of the data.
                       Please check the {.var Begin} and {.var End} dates."))
     print(test[invalid_dates,])
@@ -168,7 +168,7 @@ score_obs_info <- function(df, id_col = "ID") {
     sum_duplicated <- nrow(dupls)
 
   if (sum_duplicated > 0) {
-    cli::cli_inform("There {?is/are} {sum_duplicated} duplicate ID{?s} in the {.var {id_col}} column.")
+    cli::cli_inform("There {cli::qty(sum_duplicated)}{?is/are} {sum_duplicated} duplicate ID{?s} in the {.var {id_col}} column.")
     print(dupls)
   } else {
     cli::cli_inform("There are no duplicate IDs in the {.var {id_col}} column.")

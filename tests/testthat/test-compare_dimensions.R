@@ -56,3 +56,31 @@ test_that("compare_missing() and plot_missing() returns the correct output forma
   expect_true(ggplot2::is_ggplot(pl))
   expect_named(pl, names(ggplot2::ggplot()))
 })
+
+test_that("compare_*() functions accept two named datasets", {
+  two <- c("First", "Second")
+  expect_equal(nrow(compare_dimensions(fx_cube, dataset = two)), 2)
+  expect_length(compare_overlap(fx_cube, dataset = two, key = "ID"), 2)
+  expect_s3_class(compare_missing(fx_cube, dataset = two), "compare_missing")
+  expect_error(compare_dimensions(fx_cube, dataset = "First"), "dataset")
+})
+
+test_that("compare_missing() reports the variables of the data only", {
+  cube <- lapply(fx_cube, function(x) dplyr::mutate(x, LongText = "a text"))
+  vars <- unique(compare_missing(cube)$Variable)
+  expect_setequal(vars, c("Begin", "End", "Value", "Category", "Coder", "Comments"))
+})
+
+test_that("compare_categories() sorts each value by how the datasets agree", {
+  out <- compare_categories(fx_cube, key = "ID")
+  # a and d are in one dataset; b conflicts; c agrees
+  expect_equal(out[["Value (2)"]], c("unique", "conflict", "confirmed", "unique"))
+  # b agrees; c has a value in one dataset only
+  expect_equal(out[["Category (2)"]], c("unique", "confirmed", "unique", "unique"))
+  expect_equal(out[["Coder (2)"]], c("unique", "conflict", "conflict", "missing"))
+})
+
+test_that("compare_categories() asks a memberships datacube for two keys", {
+  Memberships <- fx_cube
+  expect_error(compare_categories(Memberships, key = "ID"), "key")
+})

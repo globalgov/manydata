@@ -44,13 +44,7 @@ call_packages <- function(package, develop = FALSE) {
                         query = list(state = "all", per_page = 100, page = 1))
     repo <- repo[c("name", "full_name", "description")]
     # search for locally installed packages
-    repo$Installed <- sapply(repo$name, function(x) {
-      tryCatch({
-        as.character(utils::packageVersion(x))
-        }, error = function(e) {
-          NA_character_
-          })
-      })
+    repo$Installed <- vapply(repo$name, .installed_version, character(1))
     # get latest release
     repo$Latest <- get_latest_release(repo$full_name)
     repo <- subset(repo, !grepl("Unreleased", repo$Latest))
@@ -64,21 +58,20 @@ call_packages <- function(package, develop = FALSE) {
     # prints tibble before asking about updates
     print(repo, justify = "right")
     # ask users if they want to install/update packages
-    if (any(repo$Installed != repo$Latest)) {
-      not_up_to_date <- repo[repo$Installed != repo$Latest,]
+    outdated <- is.na(repo$Installed) | repo$Installed != repo$Latest
+    if (any(outdated)) {
+      not_up_to_date <- repo[outdated,]
       install <- not_up_to_date[is.na(not_up_to_date$Installed), "Name"]
       update <- not_up_to_date[!is.na(not_up_to_date$Installed), "Name"]
       if (nrow(install) > 0) {
-        if(utils::askYesNo(msg = paste0("Would you like to install ",
-                                        paste(install$Name, collapse = ", "),
-                                        " ?"))) {
+        if(.ask_yes(paste0("Would you like to install ",
+                           paste(install$Name, collapse = ", "), "?"))) {
           for (i in install$Name) .install_many(paste0("globalgov/", i))
         }
       } 
       if (nrow(update) > 0) {
-        if(utils::askYesNo(msg = paste0("Would you like to update ",
-                                        paste(update$Name, collapse = ", "),
-                                        " ?"))) {
+        if(.ask_yes(paste0("Would you like to update ",
+                           paste(update$Name, collapse = ", "), "?"))) {
           for (i in update$Name) .install_many(paste0("globalgov/", i))
         }
       }
@@ -102,6 +95,18 @@ call_packages <- function(package, develop = FALSE) {
                               " for  more information."))
     }
   }
+}
+
+# Helper function that gives the installed version of a package, or NA
+.installed_version <- function(pkg) {
+  tryCatch(as.character(utils::packageVersion(pkg)),
+           error = function(e) NA_character_)
+}
+
+# Helper function that asks a yes/no question,
+# and answers no where nobody can answer
+.ask_yes <- function(msg) {
+  interactive() && isTRUE(utils::askYesNo(msg = msg))
 }
 
 # Helper function to get the latest release of each package

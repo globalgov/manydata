@@ -23,7 +23,16 @@ test_that("call_sources() says so when it finds no information", {
   old <- .manydata_cache$dependents
   .manydata_cache$dependents <- character(0)
   on.exit(.manydata_cache$dependents <- old)
-  expect_message(out <- call_sources("not_a_datacube"), "No source information")
+  expect_message(out <- call_sources("not_a_datacube"), "not_a_datacube")
   expect_null(out)
-  expect_message(call_sources("manydata::not_a_datacube"), "in")
+  expect_message(call_sources("manydata::not_a_datacube"), "manydata")
+})
+
+test_that("call_citations() formats citations for the console and help pages", {
+  expect_output(call_citations(emperors), "cite")
+  expect_match(call_citations("emperors$UNRV", output = "help"), "^\\* ")
+})
+
+test_that("thisRequires() explains how to install a missing package", {
+  expect_error(thisRequires("notapackage"), "install.packages")
 })

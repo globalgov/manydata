@@ -55,7 +55,7 @@ test_that("code_extend_dfm() checks existing codes", {
 test_that("code_extend_dfm() requires a sufficient model", {
   skip_if_not_installed("quanteda")
   expect_null(quietly(code_extend_dfm(titles, var, req_f1 = 1.01)))
-  expect_error(code_extend_dfm(titles, var[-1]), "same length")
+  expect_error(code_extend_dfm(titles, var[-1]), "titles")
 })
 
 test_that("code_extend_bert() suggests missing codes and checks existing codes", {

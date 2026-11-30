@@ -10,3 +10,5 @@ CRAN-SUBMISSION
 *.RDataTmp
 Resolve Function Name.*
 Rplots.pdf
+development/mutation-results.csv
+tests/testthat/_problems/

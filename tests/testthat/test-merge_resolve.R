@@ -51,3 +51,15 @@ test_that("max works", {
   expect_equal(resolve_max(test), c(1,6,4.1))
   expect_equal(resolve_max(test, na.rm = FALSE), c(NA,6,NA))
 })
+
+test_that("resolve_random() and resolve_mode() leave out missing values by default", {
+  df <- data.frame(a = c(NA, NA), b = c(NA, 5), c = c(1, NA))
+  set.seed(1)
+  for (i in 1:20) expect_equal(resolve_random(df[2, ]), 5)
+  expect_equal(resolve_mode(df), c(1, 5))
+  expect_length(resolve_random(fx_conflicts, na.rm = FALSE), 4)
+})
+
+test_that("precision() counts significant digits", {
+  expect_equal(precision(c(1, 1.25, 100)), c(1, 3, 1) / 3)
+})

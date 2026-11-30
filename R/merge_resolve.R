@@ -78,7 +78,7 @@ resolve_min <- function(.data, vars, na.rm = TRUE){
   if(missing(vars)) vars <- names(.data)
   .data <- as.data.frame(.data)
   toRes <- dplyr::select(.data, dplyr::all_of(vars))
-  out <- apply(toRes, 1, function(x) min(x, na.rm = na.rm))
+  out <- apply(toRes, 1, function(x) if (all(is.na(x))) NA else min(x, na.rm = na.rm))
   if(!identical(class(out), class(.data[,vars[1]])))
     class(out) <- class(.data[,vars[1]])
   out
@@ -92,7 +92,7 @@ resolve_max <- function(.data, vars, na.rm = TRUE){
   if(missing(vars)) vars <- names(.data)
   .data <- as.data.frame(.data)
   toRes <- dplyr::select(.data, dplyr::all_of(vars))
-  out <- apply(toRes, 1, function(x) max(x, na.rm = na.rm))
+  out <- apply(toRes, 1, function(x) if (all(is.na(x))) NA else max(x, na.rm = na.rm))
   if(!identical(class(out), class(.data[,vars[1]])))
     class(out) <- class(.data[,vars[1]])
   out
@@ -124,14 +124,14 @@ resolve_random <- function(.data, vars, na.rm = TRUE) {
     mat[cbind(row_idx, col_idx)]
   } else {
     # Long format: filter NAs, sample one value per row
-    toRes |>
+    chosen <- toRes |>
       mutate(.row = row_number()) |>
       pivot_longer(-.row) |>
       filter(!is.na(value)) |>
       group_by(.row) |>
       slice_sample(n = 1) |>
-      arrange(.row) |>
-      pull(value)
+      ungroup()
+    .by_row(toRes, chosen)
   }
 }
 
@@ -153,7 +153,7 @@ resolve_random <- function(.data, vars, na.rm = TRUE) {
 resolve_precision <- function(.data, vars){
   if(missing(vars)) vars <- names(.data)
   toRes <- dplyr::select(.data, dplyr::all_of(vars))
-  apply(toRes, 1, function(x) x[which.max(precision(x))])
+  apply(toRes, 1, function(x) if (all(is.na(x))) NA else x[which.max(precision(x))])
 }
 
 #' @rdname resolving
@@ -179,7 +179,7 @@ resolve_mode <- function(.data, vars, na.rm = TRUE) {
   if (missing(vars)) vars <- names(.data)
   toRes <- dplyr::select(.data, dplyr::all_of(vars))
   
-  toRes |>
+  modes <- toRes |>
     mutate(.row = row_number()) |>
     pivot_longer(-.row) |>
     filter(!na.rm | !is.na(value)) |>
@@ -187,9 +187,16 @@ resolve_mode <- function(.data, vars, na.rm = TRUE) {
     summarise(n = n(), .groups = "drop_last") |>
     filter(n == max(n, na.rm = TRUE)) |>
     slice(1) |>  # break ties arbitrarily (first mode)
-    ungroup() |>
-    arrange(.row) |>
-    pull(value)
+    ungroup()
+  .by_row(toRes, modes)
+}
+
+# Puts one value per row back in row order,
+# with NA for the rows that had no value to choose
+.by_row <- function(toRes, chosen) {
+  out <- rep(NA, nrow(toRes))
+  out[chosen$.row] <- chosen$value
+  out
 }
 
 #' @rdname resolving
