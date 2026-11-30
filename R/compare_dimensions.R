@@ -267,6 +267,22 @@ plot.compare_missing <- function(x, ...) {
     labs(x = "datacube", y = "Variable")
 }
 
+# Sorts the values that the datasets give for one unit:
+# "missing" where none gives a value, "unique" where one does,
+# "confirmed" where all values agree, "majority" where one value is
+# more frequent than any other, and "conflict" otherwise.
+# Empty strings count as missing values.
+.categorise <- function(x) {
+  x <- trimws(as.character(x))
+  values <- x[!is.na(x) & x != ""]
+  if (length(values) == 0) return("missing")
+  if (length(values) == 1) return("unique")
+  counts <- table(values)
+  if (length(counts) == 1) return("confirmed")
+  if (max(counts) > 1 && sum(counts == max(counts)) == 1) return("majority")
+  "conflict"
+}
+
 #' Compare categories in 'many' datacubes
 #' @details Confirmed values are the same in all datasets in datacube.
 #'   Unique values appear once in datasets in datacube.
@@ -358,51 +374,7 @@ compare_categories <- function(datacube,
     col <- purrr::map(datacube, var)
     col <- names(col[lengths(col) != 0])
     colnames(vlb) <- paste0(col, "$", var)
-    value <- NULL
-    if (length(vlb) > 1) {
-      # remove string duplicates and collapse unique values (except NAs)
-      value <- apply(vlb, 1, function(x) {
-        paste(unique(trimws(x), incomparables = c("^NA$", NA_character_)),
-              collapse = "!")
-      })
-      # missing
-      value <- ifelse(stringr::str_count(value, "NA") ==
-                        length(out[vars_to_combine]), "missing", value)
-      # unique
-      value <- ifelse(stringr::str_count(value, "NA") ==
-                        (length(out[vars_to_combine]) - 1), "unique", value)
-      # confirmed (by all datasets in datacube)
-      value <- ifelse(stringr::str_count(value, "\\!") == 0 &
-                        !grepl("^missing$|^unique$", value),
-                      "confirmed", value)
-      # confirmed (by multiple datasets in datacube, other values are NAs)
-      valuec <- lapply(stringr::str_split(value, "!"), function(x) {
-        x[!grepl("^NA$", x) & x != ""]
-      })
-      value <- ifelse(lengths(valuec) == 1 &
-                        !grepl("^missing$|^unique$|^confirmed$", valuec),
-                      "confirmed", value)
-      # conflict (when there are no duplicates, apart from NAs possibly)
-      value <- ifelse(!grepl("^missing$|^unique$|^confirmed$", value) &
-                        stringr::str_count(value, "\\!") ==
-                        (length(out[vars_to_combine]) - 1),
-                      "conflict", value)
-      # open (and close) the values to find if majority or conflict
-      vl <- apply(vlb, 1, function(x) {
-        x <- x[!grepl("^NA$", x) & x != ""]
-        x <- unique(rle(x)$lengths)
-        x
-      })
-      # conflict (an even number of non-NA conflicting obs)
-      value <- ifelse(!grepl("^missing$|^unique$|^confirmed$|^conflict$",
-                             value) & lengths(vl) == 1, "conflict", value)
-      # majority (an unbalanced number of non-NA matching obs)
-      value <- ifelse(!grepl("^missing$|^unique$|^confirmed$|^conflict$",
-                             value), "majority", value)
-    } else {
-      value <- unname(unlist(out[vars_to_combine]))
-      value <- ifelse(is.na(value), "missing", "unique")
-    }
+    value <- apply(vlb, 1, .categorise)
     # fill data frame with variable and presence in datasets
     db <- cbind(db, vlb)
     if (length(value) == nrow(db)) {

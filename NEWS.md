@@ -41,7 +41,11 @@
 - Fixed `compare_missing()`
   - It gave the wrong class after an `mdate` variable
   - It reported its own `Dataset` column as a variable
-- Fixed `compare_categories()` erroring on a long datacube expression
+- Fixed `compare_categories()`
+  - It errored on a long datacube expression
+  - Empty strings now count as missing values
+  - Values such as "NATO" no longer count as missing
+  - A value that two of three datasets give is a majority, not a conflict
 - Fixed `compare_dimensions()` with `{messydates}` 1.2.0
   - Missing dates are left out of the earliest and latest dates
 

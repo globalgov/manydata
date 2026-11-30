@@ -84,3 +84,21 @@ test_that("compare_categories() asks a memberships datacube for two keys", {
   Memberships <- fx_cube
   expect_error(compare_categories(Memberships, key = "ID"), "key")
 })
+
+test_that("compare_categories() counts blank values as missing", {
+  expect_equal(.categorise(c("", NA)), "missing")
+  expect_equal(.categorise(c(" ", "x")), "unique")
+  expect_equal(compare_categories(fx_cube, key = "ID")[["Comments (2)"]],
+               c("missing", "unique", "missing", "unique"))
+})
+
+test_that("compare_categories() reads values that contain NA as values", {
+  expect_equal(.categorise(c("NATO", "NAFTA")), "conflict")
+  expect_equal(.categorise(c("NATO", NA)), "unique")
+})
+
+test_that("compare_categories() finds a majority among three or more datasets", {
+  expect_equal(.categorise(c("a", "b", "a")), "majority")
+  expect_equal(.categorise(c("a", "a", "b", "b")), "conflict")
+  expect_equal(.categorise(c("a", NA, "a")), "confirmed")
+})
