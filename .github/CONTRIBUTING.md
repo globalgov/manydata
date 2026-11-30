@@ -191,7 +191,7 @@ Run these from an R console with the working directory set to the package root
 - Regenerate docs & NAMESPACE after editing roxygen comments: `devtools::document()`
 - Run full test suite: `devtools::test()`
 - Run a single test file: `devtools::test(filter = "consolidate")`,
-  or `testthat::test_file("tests/testthat/test_consolidate.R")`
+  or `testthat::test_file("tests/testthat/test-merge_consolidate.R")`
 - Full package check (mirrors CI): `devtools::check()` or `rcmdcheck::rcmdcheck()`
 - Lint: `lintr::lint_package()`
 - Style: `styler::style_pkg()`
@@ -261,9 +261,9 @@ Please see the [testthat website](https://testthat.r-lib.org) for more details.
 Tests in `tests/testthat/` mirror the `R/` files.
 When adding a feature to one of the `R/*.R` files above,
 the corresponding test file is almost always the right place to add coverage.
-Name a new test file `test-<R file>.R`, e.g. `test-merge_consolidate.R`.
-Some older files use `test_` and a shorter name, e.g. `test_consolidate.R`;
-rename such a file when you next change it.
+Name a test file `test-<R file>.R`, e.g. `test-merge_consolidate.R`.
+Where one R file needs several test files, add a suffix,
+e.g. `test-data_emperors_UNRV.R`.
 
 - Test on `emperors` and on at least one small datacube built in the test,
   so that a function is not tested only on the data it was written for.

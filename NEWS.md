@@ -10,6 +10,7 @@
 - Replaced `{text2vec}` with `{quanteda}` in Suggests
 - Moved `{caret}` and `{glmnet}` to Suggests, as only `code_extend()` uses them
 - Updated CONTRIBUTING, which had long gotten out of date
+- Renamed the test files to `test-<R file>.R`
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
 
 ## Calling
