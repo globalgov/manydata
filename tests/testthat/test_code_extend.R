@@ -1,3 +1,6 @@
+skip_if_not_installed("caret")
+skip_if_not_installed("glmnet")
+
 titles <- paste(emperors$Wikipedia$CityBirth,
                 emperors$Wikipedia$ProvinceBirth,
                 emperors$Wikipedia$Rise,

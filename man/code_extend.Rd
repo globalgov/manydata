@@ -115,7 +115,7 @@ Please use \code{embedding = "dfm"} instead.
 }
 
 \examples{
-\dontshow{if (requireNamespace("quanteda", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (requireNamespace("quanteda", quietly = TRUE) && requireNamespace("caret", quietly = TRUE) && requireNamespace("glmnet", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 titles <- paste(emperors$Wikipedia$CityBirth,
                 emperors$Wikipedia$ProvinceBirth,
                 emperors$Wikipedia$Rise,

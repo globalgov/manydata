@@ -62,10 +62,6 @@ import(dplyr)
 import(ggplot2)
 import(messydates)
 import(stringr)
-importFrom(caret,
-  confusionMatrix,
-  createDataPartition
-)
 importFrom(cli,cli_alert_info)
 importFrom(dplyr,
   "%>%",
@@ -93,7 +89,6 @@ importFrom(dplyr,
   tibble
 )
 importFrom(dtplyr,lazy_dt)
-importFrom(glmnet,cv.glmnet)
 importFrom(httr,
   GET,
   content,

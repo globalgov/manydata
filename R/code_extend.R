@@ -44,8 +44,6 @@
 #'   (a mean macro-F1 of 0.68 against 0.79 on the `emperors` example).
 #'   Please use `embedding = "dfm"` instead.
 #' @name code_extend
-#' @importFrom caret confusionMatrix createDataPartition
-#' @importFrom glmnet cv.glmnet
 #' @param titles A character vector of text entries (e.g., titles or descriptions).
 #' @param var A character vector of (categorical) codes that might be coded
 #'   from the titles or texts.
@@ -78,7 +76,7 @@
 #'   (`potential_mismatches`).
 #'   With the "dfm" embedding, `NULL` is returned if no model reaches
 #'   the required macro-F1 score.
-#' @examplesIf requireNamespace("quanteda", quietly = TRUE)
+#' @examplesIf requireNamespace("quanteda", quietly = TRUE) && requireNamespace("caret", quietly = TRUE) && requireNamespace("glmnet", quietly = TRUE)
 #' titles <- paste(emperors$Wikipedia$CityBirth,
 #'                 emperors$Wikipedia$ProvinceBirth,
 #'                 emperors$Wikipedia$Rise,
@@ -154,6 +152,8 @@ code_extend_bert <- function(
 # and then uses it to infer missing codes or check existing codes
 code_extend_fit <- function(X, titles, var, req_f1, rarity_threshold,
                             enforce_f1) {
+  thisRequires("caret")
+  thisRequires("glmnet")
 
   # 1) Split into training vs inference set based on missing codes ####
   na_codes <- which(is.na(var) | var == "")

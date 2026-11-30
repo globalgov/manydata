@@ -35,10 +35,8 @@ Depends:
     dplyr,
     messydates (>= 0.5.0)
 Imports:
-    caret,
     dtplyr,
     ggplot2 (>= 3.4.0),
-    glmnet,
     httr,
     jsonlite,
     methods,
@@ -47,6 +45,8 @@ Imports:
     stringr,
     tidyr
 Suggests:
+    caret,
+    glmnet,
     testthat,
     readr,
     knitr,
