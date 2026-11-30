@@ -11,7 +11,7 @@ find_ID <- function(df, id_col = "ID"){
   if (!id_col %in% names(df)) {
     id_col <- names(df)[endsWith(names(df), "ID")][1]
     if(is.null(id_col)) {
-      stop(paste("The data frame does not contain a", id_col, "column."))
+      cli::cli_abort("The data frame has no {.var {id_col}} column, and no column whose name ends in {.val ID}.")
     }}
   return(id_col)
 }
@@ -27,10 +27,10 @@ getID <- function(datacube){
 #' @export
 find_common_ID <- function(..., id_col = "ID"){
   dfs <- list(...)
-  if(length(dfs) < 2) stop("Please provide at least two data frames to compare.")
+  if(length(dfs) < 2) cli::cli_abort("Give at least two data frames to compare.")
   id_cols <- sapply(dfs, function(df) names(df)[endsWith(names(df), "ID")])
   id_col <- Reduce(intersect, id_cols)[1]
-  if(is.null(id_col)) stop(paste("The data frame does not contain a common ID column."))
+  if(is.null(id_col)) cli::cli_abort("The data frames have no common ID column.")
   return(id_col)
 }
 
@@ -74,7 +74,7 @@ find_duplicates <- function(df, id_col = "ID"){
   dupes <- duplicated(df[[id_col]][non_na_ids]) | duplicated(df[[id_col]][non_na_ids], fromLast = TRUE)
   out <- df[which(non_na_ids)[dupes], ]
   if(nrow(out)==0){
-    message(paste("There are no duplicate IDs in the", id_col, "column."))
+    cli::cli_inform("There are no duplicate IDs in the {.var {id_col}} column.")
     return(NULL)
   } else out
 }

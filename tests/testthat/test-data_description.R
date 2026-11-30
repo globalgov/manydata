@@ -1,6 +1,6 @@
 battles <- messydates::battles
 test_that("report function work properly", {
-  expect_error(mreport("a"), "Data must be a `data.frame` or `tibble`.")
+  expect_error(mreport("a"), "must be a data frame or tibble")
   report <- mreport(battles)
   column <- c("Battle", "Date", "Parties", "US_party", "N_actors")
   type <- c("character", "mdate", "character", "numeric", "numeric")

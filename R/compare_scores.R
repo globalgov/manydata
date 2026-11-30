@@ -73,10 +73,10 @@ score_completeness <- function(df) {
   missing_counts <- colSums(is.na(df[,!grepl("ID", names(df))]))
   
   # Create a message with the number of missing values for each column
-  message(paste("Missing values per variable:", 
-                paste(names(missing_counts[missing_counts>0]), 
-                      missing_counts[missing_counts>0], 
-                      sep = ": ", collapse = ", ")))
+  missing_text <- paste(names(missing_counts[missing_counts>0]),
+                        missing_counts[missing_counts>0],
+                        sep = ": ", collapse = ", ")
+  cli::cli_inform("Missing values per variable: {missing_text}")
   
   # Return the counts of missing values
   return(1 - (sum(missing_counts)/sum(is.na(df[,!grepl("ID", names(df))])|!is.na(df[,!grepl("ID", names(df))]))))
@@ -95,10 +95,10 @@ score_date_consistency <- function(df) {
   
   # Check if requisite columns exist
   if (!"Begin" %in% names(df)) {
-    stop("The data frame does not contain a 'Begin' column.")
+    cli::cli_abort("The data frame has no {.var Begin} column.")
   }
   if (!"End" %in% names(df)) {
-    stop("The data frame does not contain an 'End' column.")
+    cli::cli_abort("The data frame has no {.var End} column.")
   }
   
   # Convert Begin to Date class, handling NA values
@@ -113,14 +113,12 @@ score_date_consistency <- function(df) {
   invalid_dates <- test$End <= test$Begin
   percent_invalid <- sum(invalid_dates)/nrow(df)
   if(percent_invalid > 0){
-    message(paste0("There are ", sum(invalid_dates), 
-                   " potentially invalid date pairs (End <= Begin). ",
-                   "This is ", round(percent_invalid * 100, 2), 
-                   "% of the data. ",
-                   "Please check the Begin and End dates for correctness."))
+    cli::cli_inform(c("There {?is/are} {sum(invalid_dates)} potentially invalid date pair{?s} (End <= Begin).",
+                      "i" = "This is {round(percent_invalid * 100, 2)}% of the data.
+                      Please check the {.var Begin} and {.var End} dates."))
     print(test[invalid_dates,])
   } else {
-    message("All date pairs are valid (End > Begin).")
+    cli::cli_inform("All date pairs are valid (End > Begin).")
   }
   percent_invalid
 }
@@ -144,8 +142,7 @@ score_date_scope <- function(df) {
   time_scope <- max(df$End, na.rm = TRUE) - min(df$Begin, na.rm = TRUE)
   
   # Create a message with the time scope
-  message(paste("The total time scope is", time_scope, "days,",
-                "from", min(df$Begin, na.rm = TRUE), "to", max(df$End, na.rm = TRUE)))
+  cli::cli_inform("The total time scope is {time_scope} days, from {min(df$Begin, na.rm = TRUE)} to {max(df$End, na.rm = TRUE)}.")
   
   # Return the time scope
   return(time_scope)
@@ -171,10 +168,10 @@ score_obs_info <- function(df, id_col = "ID") {
     sum_duplicated <- nrow(dupls)
 
   if (sum_duplicated > 0) {
-    message(paste("There are", sum_duplicated, "duplicate IDs in the", id_col, "column."))
+    cli::cli_inform("There {?is/are} {sum_duplicated} duplicate ID{?s} in the {.var {id_col}} column.")
     print(dupls)
   } else {
-    message(paste("There are no duplicate IDs in the", id_col, "column."))
+    cli::cli_inform("There are no duplicate IDs in the {.var {id_col}} column.")
   }
   sum_duplicated/nrow(df)
 }
@@ -190,7 +187,7 @@ score_coding <- function(df) {
   
   # Check if the data frame has a 'Coder' column
   if (!"Coder" %in% names(df)) {
-    message("The data frame does not contain a 'Coder' column.")
+    cli::cli_inform("The data frame has no {.var Coder} column.")
     num_coders <- 0
   } else {
     # Count the number of unique coding values
@@ -199,7 +196,7 @@ score_coding <- function(df) {
   }
   
   # Create a message with the number of unique codings
-  message(paste("The data frame has", num_coders, "coders named per row."))
+  cli::cli_inform("The data frame has {num_coders} coder{?s} named per row.")
   
   # Return the number of unique codings
   return(num_coders)
@@ -216,7 +213,7 @@ score_comments <- function(df) {
   
   # Check if the data frame has a 'Comments' column
   if (!"Comments" %in% names(df)) {
-    message("The data frame does not contain a 'Comments' column.")
+    cli::cli_inform("The data frame has no {.var Comments} column.")
     num_comments <- 0
   } else {
     # Count the number of comments
@@ -224,7 +221,7 @@ score_comments <- function(df) {
   }
   
   # Create a message with the number of comments
-  message(paste("The data frame has", num_comments, "comments."))
+  cli::cli_inform("The data frame has {num_comments} comment{?s}.")
   
   # Return the number of comments
   return(num_comments/nrow(df))
@@ -243,14 +240,14 @@ score_var_info <- function(df) {
   
   # Check if the data frame has any columns
   if (ncol(df) == 0) {
-    stop("The data frame has no columns.")
+    cli::cli_abort("The data frame has no columns.")
   }
   
   # Count the number of variables (columns)
   num_vars <- ncol(df)
   
   # Create a message with the number of variables
-  message(paste("The data frame has", num_vars, "variables."))
+  cli::cli_inform("The data frame has {num_vars} variable{?s}.")
   
   # Return the number of variables
   return(num_vars)

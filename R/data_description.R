@@ -24,7 +24,7 @@ mreport <- function(data) UseMethod("mreport")
 #' @export
 mreport.default <- function(data) {
   if (!is.data.frame(data)) {
-    stop("Data must be a `data.frame` or `tibble`.")
+    cli::cli_abort("{.arg data} must be a data frame or tibble.")
   }
   rows     <- nrow(data)
   cols     <- ncol(data)

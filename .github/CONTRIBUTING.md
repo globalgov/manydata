@@ -236,8 +236,7 @@ The prefix also gives the `NEWS.md` heading for a change
 All new user-facing messages use `{cli}`:
 `cli::cli_abort()` for errors, `cli::cli_warn()` for warnings,
 and `cli::cli_inform()` or `cli::cli_alert_*()` for information.
-Some older functions still use base `stop()`, `warning()`, and `message()`.
-Change them to `{cli}` when you work on the function.
+Do not use base `stop()`, `warning()`, or `message()`.
 
 - Braces interpolate, replacing `paste()`:
   `cli::cli_abort("{.val {key}} is not a variable in every dataset.")`.

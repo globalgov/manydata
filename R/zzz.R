@@ -28,7 +28,8 @@ thisRequires <- function(pkgname){
                                           "package is required to run this function. Would you like to install", pkgname, "from CRAN?")))) {
       utils::install.packages(pkgname)
     } else {
-      stop(paste("Please install", pkgname, "from CRAN to run this function."))
+      cli::cli_abort(c("This function needs the {.pkg {pkgname}} package.",
+                       "i" = "Install it with {.code install.packages(\"{pkgname}\")}."))
     }
   }
 }

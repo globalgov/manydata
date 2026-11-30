@@ -26,14 +26,15 @@ compare_new <- function(.data1, .data2, by = "ID"){
     id2 <- find_ID(.data2)
     if(id1 == id2){
       by <- id1
-    } else stop("Column 'ID' not found in both datasets. Please specify the 'by' parameter.")
+    } else cli::cli_abort(c("The two datasets have no common {.var ID} column.",
+                            "i" = "Name the column to join on with {.arg by}."))
   }
   
   # Find differences
   diff <- dplyr::anti_join(.data1, .data2, by = by)
   
   if (nrow(diff) == 0) {
-    message("No differences found.")
+    cli::cli_inform("No differences found.")
     return(NULL)
   } else {
     return(diff)

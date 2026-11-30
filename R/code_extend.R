@@ -110,8 +110,10 @@ code_extend <- function(titles, var,
 code_extend_dfm <- function(titles, var,
                             req_f1 = 0.80,
                             rarity_threshold = 8){
-  if (length(titles) != length(var)) stop("titles and var must be the same length.")
-  if (!is.character(titles)) stop("titles must be a character vector.")
+  if (length(titles) != length(var))
+    cli::cli_abort("{.arg titles} and {.arg var} must be the same length.")
+  if (!is.character(titles))
+    cli::cli_abort("{.arg titles} must be a character vector.")
   thisRequires("quanteda")
 
   # Document-feature matrix of the full corpus, weighted by tf-idf
@@ -131,10 +133,13 @@ code_extend_bert <- function(
     req_f1 = 0.80,
     rarity_threshold = 8,
     emb_texts) {
-  if (length(titles) != length(var)) stop("titles and var must be the same length.")
-  if (!is.character(titles)) stop("titles must be a character vector.")
+  if (length(titles) != length(var))
+    cli::cli_abort("{.arg titles} and {.arg var} must be the same length.")
+  if (!is.character(titles))
+    cli::cli_abort("{.arg titles} must be a character vector.")
   if(missing(emb_texts)){
-    stop("Please provide pre-computed embeddings from text::textEmbed() via the emb_texts argument.")
+    cli::cli_abort(c("{.arg emb_texts} is missing.",
+                     "i" = "Compute the embeddings with {.fn text::textEmbed} first."))
   }
 
   # Contextual sentence embeddings (BERT family via 'text')

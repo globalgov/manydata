@@ -24,7 +24,7 @@
 compare_dimensions <- function(datacube, dataset = "all") {
   Earliest_Date <- Latest_Date <- NULL
   if (any(dataset != "all")) {
-    if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+    if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
   }
   names <- data.frame(Dataset = names(datacube))
@@ -76,7 +76,7 @@ find_date <- function(x, type) {
 # #' @export
 # compare_ranges <- function(datacube, dataset = "all", variable) {
 #   if (any(dataset != "all")) {
-#     if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+#     if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
 #     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
 #   }
 #   if (missing(variable)){
@@ -145,7 +145,7 @@ compare_overlap <- function(datacube, dataset = "all", key = NULL) {
   if(is.null(key)) key <- getID(datacube)
   thisRequires("ggVennDiagram")
   if (any(dataset != "all")) {
-    if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+    if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
   }
   db_name <- deparse(substitute(datacube))
@@ -210,7 +210,7 @@ compare_missing <- function(datacube, dataset = "all", variable = "all") {
   Dataset <- Count <- Variable <- Missing <- 'Percent Missing' <- NULL
   # Select datasets if declared
   if (any(dataset != "all")) {
-    if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+    if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
   }
   all_variables <- unique(unname(unlist(purrr::map(datacube, names))))
@@ -313,13 +313,13 @@ compare_categories <- function(datacube,
                                category = "all") {
   # Step 1: get variables of interest
   if (length(grepl(key[1], purrr::map(datacube, names))) != length(datacube)) {
-    stop("Please declare a key variable present in all datasets in the datacube.")
+    cli::cli_abort("{.arg key} must name a variable in every dataset of the datacube.")
   }
   # Step 2: check if multiple keys for memberships' datacubes
   if (grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE) &
       length(key) == 1) {
-    stop("For memberships datacube please indicate two keys
-         (e.g. key = c('manyID', 'CountryID'))")
+    cli::cli_abort(c("A memberships datacube needs two keys.",
+                     "i" = "E.g. {.code key = c(\"manyID\", \"stateID\")}."))
   }
   # Step 3: get datasets if declared
   if (any(dataset != "all")) {

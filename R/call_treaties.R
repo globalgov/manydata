@@ -49,7 +49,7 @@ call_treaties <- function(dataset, treaty_type = NULL, variable = NULL,
   Memberships <- manyID <- NULL
   # check if key is valid
   if (key != "manyID" & key != "treatyID") {
-    stop("Please declare either 'manyID' or 'treatyID'.")
+    cli::cli_abort("{.arg key} must be {.val manyID} or {.val treatyID}.")
   }
   # get variables, if declared
   if (!is.null(variable)) {
