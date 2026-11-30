@@ -40,12 +40,12 @@ compare_dimensions <- function(datacube, dataset = "all") {
 
 find_date <- function(x, type) {
   out <- dplyr::select_if(x, vapply(x, function(y) 
-    class(y) == "mdate" | class(y) == "date",
+    inherits(y, c("mdate", "date")),
     FUN.VALUE = logical(1)))
   if (type == "earliest") {
-    out <- min(messydates::as_messydate(unlist(out)), recursive = TRUE)
+    out <- min(messydates::as_messydate(unlist(out)), na.rm = TRUE)
   } else if (type == "latest") {
-    out <- max(messydates::as_messydate(unlist(out)), recursive = TRUE)
+    out <- max(messydates::as_messydate(unlist(out)), na.rm = TRUE)
   }
   messydates::as_messydate(out)
 }

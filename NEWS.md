@@ -11,6 +11,11 @@
 ## Package
 
 - Replaced `{text2vec}` with `{quanteda}` in Suggests
+- Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
+  - `consolidate()` and the `resolve_*()` functions compare the whole class, and no longer give an error
+  - `mreport()` gives one type for each variable, its first class
+  - `compare_dimensions()` leaves out missing dates when it finds the earliest and latest dates
+  - The `precision()` methods take `...`, as the `{messydates}` generic does
 
 # manydata 1.1.4
 

@@ -58,7 +58,7 @@ resolve_coalesce <- function(.data, vars){
   toCoal <- dplyr::select(.data, dplyr::all_of(vars))
   out <- .data |> dplyr::mutate(dplyr::coalesce(!!!as.data.frame(toCoal))) |> 
     dplyr::pull(var = -1)
-  if(class(out) != class(.data[,vars[1]]))
+  if(!identical(class(out), class(.data[,vars[1]])))
     class(out) <- class(.data[,vars[1]])
   out
 }
@@ -79,7 +79,7 @@ resolve_min <- function(.data, vars, na.rm = TRUE){
   .data <- as.data.frame(.data)
   toRes <- dplyr::select(.data, dplyr::all_of(vars))
   out <- apply(toRes, 1, function(x) min(x, na.rm = na.rm))
-  if(class(out) != class(.data[,vars[1]]))
+  if(!identical(class(out), class(.data[,vars[1]])))
     class(out) <- class(.data[,vars[1]])
   out
 }
@@ -93,7 +93,7 @@ resolve_max <- function(.data, vars, na.rm = TRUE){
   .data <- as.data.frame(.data)
   toRes <- dplyr::select(.data, dplyr::all_of(vars))
   out <- apply(toRes, 1, function(x) max(x, na.rm = na.rm))
-  if(class(out) != class(.data[,vars[1]]))
+  if(!identical(class(out), class(.data[,vars[1]])))
     class(out) <- class(.data[,vars[1]])
   out
 }
@@ -226,7 +226,7 @@ resolve_consensus <- function(.data, vars, na.rm = TRUE) {
 }
 
 #' @export
-precision.numeric <- function(x){
+precision.numeric <- function(x, ...){
 
   # Convert all to scientific notation
   num_str <- format(x, scientific = TRUE, na.encode = FALSE)
@@ -242,14 +242,14 @@ precision.numeric <- function(x){
 }
 
 #' @export
-precision.character <- function(x){
+precision.character <- function(x, ...){
   # Count characters
   out <- nchar(x)
   out/max(out)
 }
 
 #' @export
-precision.default <- function(x){
+precision.default <- function(x, ...){
   # Count characters
   out <- nchar(x)
   out/max(out)

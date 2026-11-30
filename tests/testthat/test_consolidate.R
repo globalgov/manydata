@@ -94,10 +94,10 @@ test_that("consolidate methods work", {
   #                data.con.median[order(data.con.median$manyID),])
   expect_length(consolidate(test, join = "inner", resolve = "random"), 3)
   expect_equal(unname(unlist(lapply(consolidate(
-    datacube = test2, join = "inner", resolve = "min"), class))),
+    datacube = test2, join = "inner", resolve = "min"), function(z) class(z)[1]))),
                c("character", "mdate", "numeric"))
   expect_equal(unname(unlist(lapply(consolidate(
-    datacube = test2, join = "inner", resolve = "max"), class))),
+    datacube = test2, join = "inner", resolve = "max"), function(z) class(z)[1]))),
     c("character", "mdate", "numeric"))
   # expect_equal(dim(consolidate(test2, join = "inner", resolve = "median")), c(2,3))
   # expect_equal(dim(consolidate(datacube = test2, join = "inner", resolve = "mean")), c(2,3))
