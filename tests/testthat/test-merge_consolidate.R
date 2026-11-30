@@ -94,10 +94,10 @@ test_that("consolidate methods work", {
   #                data.con.median[order(data.con.median$manyID),])
   expect_length(consolidate(test, join = "inner", resolve = "random"), 3)
   expect_equal(unname(unlist(lapply(consolidate(
-    datacube = test2, join = "inner", resolve = "min"), class))),
+    datacube = test2, join = "inner", resolve = "min"), function(z) class(z)[1]))),
                c("character", "mdate", "numeric"))
   expect_equal(unname(unlist(lapply(consolidate(
-    datacube = test2, join = "inner", resolve = "max"), class))),
+    datacube = test2, join = "inner", resolve = "max"), function(z) class(z)[1]))),
     c("character", "mdate", "numeric"))
   # expect_equal(dim(consolidate(test2, join = "inner", resolve = "median")), c(2,3))
   # expect_equal(dim(consolidate(datacube = test2, join = "inner", resolve = "mean")), c(2,3))
@@ -128,3 +128,29 @@ test_that("consolidate works on the emperors datacube", {
 #                            resolve = "coalesce"),
 #                data.favour[order(data.favour$manyID),])
 # })
+
+test_that("consolidate() returns data that it cannot consolidate further", {
+  expect_message(expect_message(out <- consolidate(fx_cube$First)))
+  expect_equal(out, fx_cube$First)
+  expect_message(expect_message(out <- consolidate(fx_cube["First"]), "First"))
+  expect_equal(out, fx_cube$First)
+})
+
+test_that("consolidate() asks for a key where it recognises none", {
+  cube <- lapply(fx_cube, function(x) dplyr::rename(x, code = ID))
+  expect_error(suppressMessages(consolidate(cube)), "key")
+  memberships <- fx_cube
+  expect_error(suppressMessages(consolidate(memberships, key = "ID")), "key")
+})
+
+test_that("consolidate() applies a named rule to its variable only", {
+  out <- suppressMessages(consolidate(fx_cube, key = "ID",
+                                      resolve = c(Value = "max")))
+  expect_equal(out$Value[out$ID == "b"], 20)
+  expect_equal(as.character(out$Begin[out$ID == "b"]), "2002") # coalesced
+})
+
+test_that("consolidate() knows a memberships datacube in any case", {
+  MEMBERSHIPS <- fx_cube
+  expect_error(suppressMessages(consolidate(MEMBERSHIPS, key = "ID")), "key")
+})

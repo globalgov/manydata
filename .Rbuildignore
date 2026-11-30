@@ -19,3 +19,5 @@
 ^.DS_Store$
 ^.RDataTmp$
 ^Resolve Function Name\..*$
+^development$
+^Rplots\.pdf$

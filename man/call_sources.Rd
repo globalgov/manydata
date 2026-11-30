@@ -10,7 +10,10 @@ call_sources(x)
 call_citations(x, output = c("console", "help"))
 }
 \arguments{
-\item{x}{A datacube or dataset}
+\item{x}{A datacube or dataset,
+e.g. \code{emperors}, \code{manystates::states}, or \code{manystates::states$COW}.
+Naming the package helps the function find the information
+where the package is not loaded.}
 
 \item{output}{Whether the output should be formatted for "console"
 or the "help" page.}

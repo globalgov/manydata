@@ -24,12 +24,14 @@ mreport <- function(data) UseMethod("mreport")
 #' @export
 mreport.default <- function(data) {
   if (!is.data.frame(data)) {
-    stop("Data must be a `data.frame` or `tibble`.")
+    cli::cli_abort("{.arg data} must be a data frame or tibble.")
   }
   rows     <- nrow(data)
   cols     <- ncol(data)
   varnames <- names(data)
-  datatype <- unlist(lapply(data, class))
+  # The first class of each variable, so that a variable with more than one
+  # class, such as an mdate ("mdate", "vctrs_vctr"), still has one type.
+  datatype <- vapply(data, function(z) class(z)[1], character(1))
   counts   <- unlist(lapply(data, length))
   mvalues    <- unlist(lapply(data, function(z) sum(is.na(z))))
   mvaluesper <- round((mvalues / counts) * 100, 2)

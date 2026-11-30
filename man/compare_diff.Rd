@@ -43,11 +43,9 @@ If no differences are found, a message is printed and \code{NULL} is returned.
 If differences are found, they are returned as a data frame.
 }
 \examples{
-\dontrun{
 df1 <- data.frame(ID = 1:5, Value = letters[1:5])
 df2 <- data.frame(ID = 3:7, Value = letters[3:7])
 compare_new(df1, df2)
 compare_new(df1, df1)
-}
 compare_diff(emperors$Wikipedia, emperors$Britannica)
 }

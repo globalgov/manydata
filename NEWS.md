@@ -1,3 +1,90 @@
+# manydata 1.2.0
+
+## Package
+
+- Changed the licence of the code from CC BY 4.0 to MIT
+- Removed functions that were deprecated or defunct before 2026:
+  `coalesce_compatible()`, `network_map()`, `db_plot()`, `db_comp()`,
+  `retrieve_bilaterals()`, `retrieve_multilaterals()`, `retrieve_links()`,
+  `retrieve_membership_list()`, `data_source()`, `get_packages()`,
+  `open_codebook()`, `data_contrast()`, `data_evolution()`, and `plot_releases()`
+- Replaced `{text2vec}` with `{quanteda}` in Suggests
+- Moved `{caret}` and `{glmnet}` to Suggests, as only `code_extend()` uses them
+- Dropped `{ggVennDiagram}` from Suggests
+- Updated CONTRIBUTING, which had long gotten out of date
+- Improved messages, warnings, and errors, which now all use `{cli}`
+- Renamed the test files to `test-<R file>.R`
+- Added a word list for the spell check, which now uses British English
+- Updated the README, which misnamed the `emperors` datasets
+- Updated the examples of `compare_new()` and `find_year()`, which now run
+- Improved the tests with shared fixtures, functional tests, and mutation testing
+  - Coverage rose from 63% to 90%
+- Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
+
+## Calling
+
+- Improved how `call_packages()` and `call_releases()` use the GitHub API
+  - Answers are kept for the session, so repeated calls do not count again
+  - A `GITHUB_PAT` is used where set, which raises the rate limit
+  - The rate limit error says when the limit resets
+- Fixed `call_packages()`
+  - Several package names are installed in turn
+  - `"owner/pkg"` no longer also installs `"globalgov/pkg"`
+  - A package that is not installed no longer gives an error
+  - Nothing is installed where nobody can answer the question
+  - A failed install names the package and how to install it
+- Improved how `call_sources()` and `call_citations()` find source information
+  - They look first in the package named, as in `manystates::states`
+  - They then look in all loaded packages and installed packages that depend on manydata
+  - They give a message when they find nothing
+
+## Comparing
+
+- Improved `compare_overlap()`, which no longer needs `{ggVennDiagram}`
+  - Its `plot()` method draws the upset plot with `{ggplot2}`
+  - The size of each dataset is shown beside its name
+- Fixed `compare_diff()` matching units by row order instead of by ID
+  - Numbers of different widths no longer count as different
+- Fixed `compare_missing()`
+  - It gave the wrong class after an `mdate` variable
+  - It reported its own `Dataset` column as a variable
+- Fixed `compare_categories()`
+  - It errored on a long datacube expression
+  - Empty strings now count as missing values
+  - Values such as "NATO" no longer count as missing
+  - A value that two of three datasets give is a majority, not a conflict
+- Fixed `compare_dimensions()` with `{messydates}` 1.2.0
+  - Missing dates are left out of the earliest and latest dates
+
+## Consolidating
+
+- Fixed `consolidate()` applying a named rule to every variable
+  - E.g. `resolve = c(Value = "max")` changed all the variables
+- Fixed `consolidate()` erroring on a long datacube expression
+- Fixed the `resolve_*()` functions for rows with no values
+  - `resolve_min()` and `resolve_max()` gave `Inf`
+  - `resolve_mode()` and `resolve_random()` dropped the row
+  - `resolve_precision()` gave a list
+- Fixed `consolidate()` and the `resolve_*()` functions with `{messydates}` 1.2.0
+  - They compare the whole class, and no longer give an error
+  - The `precision()` methods take `...`, as the `{messydates}` generic does
+
+## Wrangling
+
+- Fixed `find_ID()` and `find_common_ID()` giving `NA` where no ID column is found
+  - `find_common_ID()` also works where the data frames share several ID columns
+- Fixed `find_duplicates()` on a data frame of one column
+- Fixed `mreport()` with `{messydates}` 1.2.0
+  - It gives one type for each variable, its first class
+
+## Maintaining
+
+- Added `code_extend()` with an `embedding` argument for choosing how texts are embedded ("dfm" or "bert")
+- Added `code_extend_dfm()` for extending codes using a document-feature matrix from `{quanteda}`
+  - Removed `code_extend_glove()`; please use `code_extend_dfm()` instead
+- Fixed `code_extend_bert()` erroring when checking existing codes for mismatches
+- Updated the `code_extend()` help page with a section for each embedding option
+
 # manydata 1.1.4
 
 ## Package
@@ -14,7 +101,7 @@
 
 ## Data
 
-- Fixed invalid date in `emperors$UNRV` causing an error in `consolidate()` eg
+- Fixed invalid date in `emperors$UNRV` causing an error in `consolidate()`
 
 # manydata 1.1.3
 
@@ -120,7 +207,7 @@ should be included; unlike base R, by default missing values are excluded
 - Improved `pluck()`
   - Function now wraps `dplyr::pluck()` but adds a citation prompt
 - Improved `consolidate()`
-  - Improved useability with `{cli}` progress messages and success alerts
+  - Improved usability with `{cli}` progress messages and success alerts
   - Improved speed using `{dtplyr}` in place of `dplyr::full_join()` (closes #288)
     - `{duckplyr}` considered: faster, but couldn't handle `mdate` class
     - `{collapse}` considered: even faster, but inconsistent output
@@ -189,7 +276,7 @@ should be included; unlike base R, by default missing values are excluded
 ## Connection
 
 * Renamed and updated 'call_' family of functions
-  * Closed #250, #251, and #262 by renaming `get_packages()` to `call_packages()` and updating how the function works and look up packages, version updates, and availailabity
+  * Closed #250, #251, and #262 by renaming `get_packages()` to `call_packages()` and updating how the function works and look up packages, version updates, and availability
   * Closed #269 and # by adding a `call_sources()` function that displays sources and variable changes for datasets in datacubes 
   * Closed #271 by updating the `retrieve_` family of functions to `call_` functions
   * Closed #283 by renaming `plot_releases()` to `call_releases`

@@ -1,6 +1,6 @@
 Package: manydata
 Title: Many Global Governance Datacubes
-Version: 1.1.4
+Version: 1.2.0
 Authors@R:
     c(person(given = "James",
              family = "Hollway",
@@ -26,7 +26,7 @@ Authors@R:
 Description: This is the core package offering a portal to the many packages universe.
     It includes functions to help researchers access, work across, and maintain
     ensembles of datasets on global governance called datacubes.
-License: CC BY 4.0
+License: MIT + file LICENSE
 URL: https://www.manydata.ch/
 BugReports: https://github.com/globalgov/manydata/issues
 Depends:
@@ -35,25 +35,26 @@ Depends:
     dplyr,
     messydates (>= 0.5.0)
 Imports:
-    caret,
     dtplyr,
     ggplot2 (>= 3.4.0),
-    glmnet,
     httr,
     jsonlite,
+    methods,
     purrr,
     remotes,
     stringr,
     tidyr
 Suggests:
+    caret,
+    glmnet,
     testthat,
     readr,
     knitr,
     rmarkdown,
-    ggVennDiagram,
     rlang,
-    text2vec
+    quanteda
 Encoding: UTF-8
+Language: en-GB
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/Needs/build: 
@@ -67,5 +68,5 @@ Config/Needs/website:
     pkgdown
 Config/testthat/parallel: true
 Config/testthat/edition: 3
-Config/testthat/start-first: compare
-Config/roxygen2/version: 8.1.0
+Config/testthat/start-first: compare_dimensions
+Config/roxygen2/version: 8.1.1

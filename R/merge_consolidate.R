@@ -99,7 +99,7 @@ consolidate <- function(datacube,
     key <- recog_keys[recog_keys %in% names(datacube[[1]])]
     if(length(key)==0) cli::cli_abort("Please specify a {.var key} variable.")
   }
-  if (grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE) &
+  if (any(grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE)) &&
       length(key) == 1) {
     cli::cli_abort("For memberships datacube please indicate two keys, one identifying the
     agreements and one identifying the actors (e.g. {.var key = c('stateID', 'manyID')}).")
@@ -140,7 +140,7 @@ consolidate <- function(datacube,
   dupes <- grepl("\\.x|\\.y", names(out))
   if(any(dupes)){
     vars_to_resolve <- unique(gsub("\\.x|\\.y", "", names(out)[dupes]))
-    if(length(resolve)==1){
+    if(length(resolve)==1 && is.null(names(resolve))){
       resolve <- data.frame(resolve, var = vars_to_resolve)
     } else {
       resolve <- dplyr::full_join(as_tibble(as.data.frame(resolve), 

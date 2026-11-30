@@ -8,6 +8,9 @@
   invisible()
 }
 
+# Cache for values that are slow to find, kept for the session
+.manydata_cache <- new.env(parent = emptyenv())
+
 # defining global variables more centrally
 utils::globalVariables(c("Dataset","Source","URL","Mapping",":=",".","value",
                          "emb_texts","probability","current","suggestion",
@@ -25,7 +28,8 @@ thisRequires <- function(pkgname){
                                           "package is required to run this function. Would you like to install", pkgname, "from CRAN?")))) {
       utils::install.packages(pkgname)
     } else {
-      stop(paste("Please install", pkgname, "from CRAN to run this function."))
+      cli::cli_abort(c("This function needs the {.pkg {pkgname}} package.",
+                       "i" = "Install it with {.code install.packages(\"{pkgname}\")}."))
     }
   }
 }

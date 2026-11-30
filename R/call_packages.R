@@ -40,25 +40,11 @@ call_packages <- function(package, develop = FALSE) {
   # get info from GitHub if package is missing
   if (missing(package)) {
     # get package releases, versions, and bind information
-    repo <- httr::GET("https://api.github.com/users/globalgov/repos",
-                      query = list(state = "all", per_page = 100, page = 1))
-    repo <- suppressMessages(httr::content(repo, type = "text"))
-    repo <- jsonlite::fromJSON(repo, flatten = TRUE)
+    repo <- .github_get("https://api.github.com/users/globalgov/repos",
+                        query = list(state = "all", per_page = 100, page = 1))
     repo <- repo[c("name", "full_name", "description")]
-    if (length(repo) < 3 | nrow(repo) < 5) {
-      stop(
-        "The download limit from GitHub has been reached.
-      To see all the available 'many packages' packages,
-      please go to the following link: https://github.com/globalgov")
-    }
     # search for locally installed packages
-    repo$Installed <- sapply(repo$name, function(x) {
-      tryCatch({
-        as.character(utils::packageVersion(x))
-        }, error = function(e) {
-          NA_character_
-          })
-      })
+    repo$Installed <- vapply(repo$name, .installed_version, character(1))
     # get latest release
     repo$Latest <- get_latest_release(repo$full_name)
     repo <- subset(repo, !grepl("Unreleased", repo$Latest))
@@ -72,38 +58,21 @@ call_packages <- function(package, develop = FALSE) {
     # prints tibble before asking about updates
     print(repo, justify = "right")
     # ask users if they want to install/update packages
-    if (any(repo$Installed != repo$Latest)) {
-      not_up_to_date <- repo[repo$Installed != repo$Latest,]
+    outdated <- is.na(repo$Installed) | repo$Installed != repo$Latest
+    if (any(outdated)) {
+      not_up_to_date <- repo[outdated,]
       install <- not_up_to_date[is.na(not_up_to_date$Installed), "Name"]
       update <- not_up_to_date[!is.na(not_up_to_date$Installed), "Name"]
       if (nrow(install) > 0) {
-        if(utils::askYesNo(msg = paste0("Would you like to install ",
-                                        paste(install$Name, collapse = ", "),
-                                        " ?"))) {
-          tryCatch({
-            for (i in install$Name) {
-              remotes::install_github(paste0("globalgov/", i))
-            }
-          }, error = function(e) {
-            stop(paste0("The download limit from GitHub has been reached.
-       Please download the package using:
-              remotes::install_github(globalgov/", package, ")"))
-          })
+        if(.ask_yes(paste0("Would you like to install ",
+                           paste(install$Name, collapse = ", "), "?"))) {
+          for (i in install$Name) .install_many(paste0("globalgov/", i))
         }
       } 
       if (nrow(update) > 0) {
-        if(utils::askYesNo(msg = paste0("Would you like to update ",
-                                        paste(update$Name, collapse = ", "),
-                                        " ?"))) {
-          tryCatch({
-            for (i in update$Name) {
-              remotes::install_github(paste0("globalgov/", i))
-            }
-          }, error = function(e) {
-            stop(paste0("The download limit from GitHub has been reached.
-       Please download the package using:
-              remotes::install_github(globalgov/", package, ")"))
-          })
+        if(.ask_yes(paste0("Would you like to update ",
+                           paste(update$Name, collapse = ", "), "?"))) {
+          for (i in update$Name) .install_many(paste0("globalgov/", i))
         }
       }
     }
@@ -113,52 +82,89 @@ call_packages <- function(package, develop = FALSE) {
                          cli::style_hyperlink(x, paste0("https://globalgov.github.io/", x))
                        })))
   } else {
-    # download package if declared
-    tryCatch({
-      if (stringr::str_detect(package, "/")) {
-        remotes::install_github(package)
-        package <- strsplit(package, "/")[[1]][2]
-      }
-      if (develop == FALSE) {
-        remotes::install_github(paste0("globalgov/", package))
-      } else {
-        remotes::install_github(paste0("globalgov/", package), ref = "develop")
-      }
-      library(package, character.only = TRUE)
-    }, error = function(e) {
-      stop(paste0("The download limit from GitHub has been reached.
-       Please download the package using:
-              remotes::install_github(globalgov/", package, ")"))
-    })
-    cli::cli_alert_info(paste0("Please see ",
-                            cli::style_hyperlink(package, paste0("https://globalgov.github.io/", package)),
-                            " for  more information."))
+    # download packages if declared
+    for (pkg in package) {
+      if (stringr::str_detect(pkg, "/")) {
+        repo <- pkg
+        pkg <- strsplit(pkg, "/")[[1]][2]
+      } else repo <- paste0("globalgov/", pkg)
+      .install_many(repo, ref = if (develop) "develop" else "HEAD")
+      library(pkg, character.only = TRUE)
+      cli::cli_alert_info(paste0("Please see ",
+                              cli::style_hyperlink(pkg, paste0("https://globalgov.github.io/", pkg)),
+                              " for  more information."))
+    }
   }
 }
 
-# Helper function to get package releases
+# Helper function that gives the installed version of a package, or NA
+.installed_version <- function(pkg) {
+  tryCatch(as.character(utils::packageVersion(pkg)),
+           error = function(e) NA_character_)
+}
+
+# Helper function that asks a yes/no question,
+# and answers no where nobody can answer
+.ask_yes <- function(msg) {
+  interactive() && isTRUE(utils::askYesNo(msg = msg))
+}
+
+# Helper function to get the latest release of each package
 get_latest_release <- function(full_name) {
-  latest <- paste0("https://api.github.com/repos/",
-                   full_name, "/releases/latest")
-  if (length(latest) == 1) {
-    latest <- httr::GET(latest)
-    latest <- suppressMessages(httr::content(latest, type = "text"))
-    latest <- jsonlite::fromJSON(latest, flatten = TRUE)$tag_name
-  } else {
-    latest <- sapply(latest, function(x) {
-      x <- httr::GET(x)
-      x <- suppressMessages(httr::content(x, type = "text"))
-      x <- jsonlite::fromJSON(x, flatten = TRUE)$tag_name
-      if (is.null(x)) {
-        x <- "Unreleased"
-        x
-      } else {
-        x <- stringr::str_remove(x, "v")
-        x
-      }
-    })
+  latest <- vapply(full_name, function(x) {
+    rel <- .github_get(paste0("https://api.github.com/repos/", x,
+                              "/releases/latest"), missing_ok = TRUE)
+    if (is.null(rel$tag_name)) "Unreleased" else
+      stringr::str_remove(rel$tag_name, "v")
+  }, character(1))
+  unname(latest)
+}
+
+# Helper function that installs a package from GitHub,
+# and says what to do where it fails
+.install_many <- function(repo, ref = "HEAD") {
+  tryCatch(remotes::install_github(repo, ref = ref),
+           error = function(e) {
+             cli::cli_abort(c("Could not install {.pkg {repo}} from GitHub.",
+                              "i" = "Try {.code remotes::install_github(\"{repo}\")},
+                              or see {.url https://github.com/{repo}}."),
+                            parent = e)
+           })
+}
+
+# Helper function that reads JSON from the GitHub API.
+# It keeps each answer for the session, so that repeated calls
+# do not count against the GitHub rate limit,
+# and it uses a GitHub token where one is set,
+# which raises the limit from 60 to 5,000 requests an hour.
+.github_get <- function(url, query = NULL, missing_ok = FALSE) {
+  key <- paste(c(url, unlist(query)), collapse = "|")
+  if (!is.null(.manydata_cache$github[[key]])) return(.manydata_cache$github[[key]])
+  token <- Sys.getenv("GITHUB_PAT", Sys.getenv("GITHUB_TOKEN"))
+  resp <- if (nzchar(token)) {
+    httr::GET(url, query = query,
+              httr::add_headers(Authorization = paste("token", token)))
+  } else httr::GET(url, query = query)
+  status <- httr::status_code(resp)
+  if (status == 404 && missing_ok) return(NULL)
+  if (status %in% c(403, 429) &&
+      identical(httr::headers(resp)[["x-ratelimit-remaining"]], "0")) {
+    reset <- as.POSIXct(as.numeric(httr::headers(resp)[["x-ratelimit-reset"]]),
+                        origin = "1970-01-01")
+    cli::cli_abort(c("The GitHub rate limit has been reached.",
+                     "i" = "It resets at {format(reset, '%H:%M')}.",
+                     "i" = "Set a {.envvar GITHUB_PAT} to raise the limit,
+                     e.g. with {.code usethis::create_github_token()}.",
+                     "i" = "The packages are listed at {.url https://github.com/globalgov}."))
   }
-  unlist(latest)
+  if (status != 200) {
+    cli::cli_abort("GitHub answered {.url {url}} with status {status}.")
+  }
+  out <- jsonlite::fromJSON(httr::content(resp, type = "text", encoding = "UTF-8"),
+                            flatten = TRUE)
+  if (is.null(.manydata_cache$github)) .manydata_cache$github <- list()
+  .manydata_cache$github[[key]] <- out
+  out
 }
 
 # Call releases ####
@@ -173,7 +179,7 @@ get_latest_release <- function(full_name) {
 #' @param end When to end tracking repository milestones.
 #'   By default NULL, two months after the latest release.
 #' @family call_
-#' @importFrom httr GET content warn_for_status stop_for_status http_error
+#' @importFrom httr GET content
 #' @importFrom jsonlite fromJSON
 #' @importFrom stats ave
 #' @importFrom stringr str_split str_remove
@@ -279,12 +285,8 @@ call_releases <- function(repo, begin = NULL, end = NULL) {
 # Helper function for getting onformation from GitHub repos
 get_releases <- function(repo, begin, end) {
   repo <- paste0("https://api.github.com/repos/", repo, "/releases")
-  df <- httr::GET(repo, query = list(state = "all",
-                                     per_page = 100, page = 1))
-  httr::stop_for_status(df)
-  httr::warn_for_status(df)
-  df <- httr::content(df, type = "text", encoding = "UTF-8")
-  df <- jsonlite::fromJSON(df, flatten = TRUE)
+  df <- .github_get(repo, query = list(state = "all",
+                                       per_page = 100, page = 1))
   df <- df[, c("tag_name", "url", "published_at")]
   df$date <- stringr::str_remove(df$published_at, "T.*$")
   df$date <- messydates::as_messydate(stringr::str_replace(df$date,

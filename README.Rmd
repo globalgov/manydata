@@ -124,9 +124,9 @@ emperors
 ```
 
 We can see that there are three named datasets relating to emperors here:
-`wikipedia` (dataset assembled from Wikipedia pages),
-`UNVR` (United Nations of Roman Vitrix),
-and `britannica` (Britannica Encyclopedia List of Roman Emperors).
+`Wikipedia` (dataset assembled from Wikipedia pages),
+`UNRV` (United Nations of Roma Victrix),
+and `Britannica` (Britannica Encyclopedia List of Roman Emperors).
 Each of these datasets has their advantages and so we may wish
 to understand their similarities and differences,
 summarise variables across them, and perhaps also rerun models across them.

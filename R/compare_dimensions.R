@@ -24,7 +24,7 @@
 compare_dimensions <- function(datacube, dataset = "all") {
   Earliest_Date <- Latest_Date <- NULL
   if (any(dataset != "all")) {
-    if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+    if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
   }
   names <- data.frame(Dataset = names(datacube))
@@ -40,12 +40,12 @@ compare_dimensions <- function(datacube, dataset = "all") {
 
 find_date <- function(x, type) {
   out <- dplyr::select_if(x, vapply(x, function(y) 
-    class(y) == "mdate" | class(y) == "date",
+    inherits(y, c("mdate", "date")),
     FUN.VALUE = logical(1)))
   if (type == "earliest") {
-    out <- min(messydates::as_messydate(unlist(out)), recursive = TRUE)
+    out <- min(messydates::as_messydate(unlist(out)), na.rm = TRUE)
   } else if (type == "latest") {
-    out <- max(messydates::as_messydate(unlist(out)), recursive = TRUE)
+    out <- max(messydates::as_messydate(unlist(out)), na.rm = TRUE)
   }
   messydates::as_messydate(out)
 }
@@ -76,7 +76,7 @@ find_date <- function(x, type) {
 # #' @export
 # compare_ranges <- function(datacube, dataset = "all", variable) {
 #   if (any(dataset != "all")) {
-#     if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+#     if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
 #     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
 #   }
 #   if (missing(variable)){
@@ -129,23 +129,23 @@ find_date <- function(x, type) {
 #' That is, all datasets in the datacube are used.
 #' @param key A variable key to join datasets.
 #' 'manyID' by default.
-#' @importFrom dplyr select rename_with as_tibble
 #' @importFrom purrr map
-#' @examplesIf requireNamespace("ggVennDiagram", quietly = TRUE)
-#' \donttest{
+#' @examples
 #' compare_overlap(emperors, key = "ID")
 #' plot(compare_overlap(emperors, key = "ID"))
-#' }
 #' @return
-#' `compare_overlap()` returns a tibble with information about each dataset
-#' and the number of overlapping observations.
+#' `compare_overlap()` returns a list with the keys of each dataset,
+#' of class `compare_overlap`.
+#' Its `plot()` method draws an upset plot:
+#' a bar for each combination of datasets that share observations,
+#' with the datasets of each combination marked by dots below,
+#' and the number of observations in each dataset beside its name.
 #' @export
 compare_overlap <- function(datacube, dataset = "all", key = NULL) {
   name <- db_name <- NULL
   if(is.null(key)) key <- getID(datacube)
-  thisRequires("ggVennDiagram")
   if (any(dataset != "all")) {
-    if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+    if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
   }
   db_name <- deparse(substitute(datacube))
@@ -163,20 +163,61 @@ compare_overlap <- function(datacube, dataset = "all", key = NULL) {
   out
 }
 
-#' @importFrom stringr word
-#' @importFrom purrr map
 #' @export
 plot.compare_overlap <- function(x, ...) {
-  thisRequires("ggVennDiagram")
-  # datacube <- get(stringr::word(names(x[1]),-1))
-  # dataset <- grep("\\.\\.", unique(unname(unlist(x[,1]))),
-  #                 value = TRUE, invert = TRUE)
-  # key <- stringr::word(names(x[2]),-1)
-  # if (length(names(datacube)) != length(dataset)) {
-  #   datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
-  # }
-  # out <- purrr::map(datacube, key)
-  ggVennDiagram::ggVennDiagram(x, force_upset = TRUE)
+  # Which datasets hold each key
+  sets <- lapply(x, function(k) unique(as.character(k[!is.na(k)])))
+  keys <- unique(unlist(sets))
+  member <- vapply(sets, function(s) keys %in% s, logical(length(keys)))
+  member <- matrix(member, nrow = length(keys))
+  # Count the keys in each combination of datasets, largest first
+  pattern <- apply(member, 1, function(r) paste(as.integer(r), collapse = ""))
+  counts <- sort(table(pattern), decreasing = TRUE)
+  n_sets <- length(sets)
+  step <- max(counts) * 0.12
+  bars <- data.frame(Intersection = seq_along(counts),
+                     Count = as.numeric(counts))
+  # The dot matrix sits below the bars, one row per dataset
+  dots <- expand.grid(Intersection = seq_along(counts), Set = seq_len(n_sets))
+  dots$Member <- substr(names(counts)[dots$Intersection],
+                        dots$Set, dots$Set) == "1"
+  dots$y <- -step * dots$Set
+  links <- do.call(rbind, lapply(split(dots[dots$Member, ],
+                                       dots$Intersection[dots$Member]),
+                                 function(d) data.frame(Intersection = d$Intersection[1],
+                                                        ymin = min(d$y), ymax = max(d$y))))
+  ticks <- pretty(c(0, max(counts)))
+  ticks <- ticks[ticks <= max(counts)]
+  set_labels <- paste0(names(sets), " (", lengths(sets), ")")
+  ggplot2::ggplot() +
+    ggplot2::geom_col(data = bars, ggplot2::aes(x = .data$Intersection,
+                                                y = .data$Count),
+                      fill = "grey30", width = 0.7) +
+    ggplot2::geom_text(data = bars, ggplot2::aes(x = .data$Intersection,
+                                                 y = .data$Count,
+                                                 label = .data$Count),
+                       vjust = -0.4, size = 3) +
+    ggplot2::geom_segment(data = links,
+                          ggplot2::aes(x = .data$Intersection,
+                                       xend = .data$Intersection,
+                                       y = .data$ymin, yend = .data$ymax),
+                          linewidth = 1, colour = "grey30") +
+    ggplot2::geom_point(data = dots, ggplot2::aes(x = .data$Intersection,
+                                                  y = .data$y,
+                                                  colour = .data$Member),
+                        size = 3) +
+    ggplot2::scale_colour_manual(values = c(`TRUE` = "grey30",
+                                            `FALSE` = "grey85"),
+                                 guide = "none") +
+    ggplot2::scale_y_continuous(breaks = c(-step * seq_len(n_sets), ticks),
+                                labels = c(set_labels, ticks),
+                                expand = ggplot2::expansion(mult = c(0.05, 0.1))) +
+    ggplot2::labs(x = "Observations shared by each combination of datasets",
+                  y = NULL) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(axis.text.x = ggplot2::element_blank(),
+                   panel.grid.major.x = ggplot2::element_blank(),
+                   panel.grid.minor = ggplot2::element_blank())
 }
 
 #' Compare missing observations for 'many' data
@@ -210,7 +251,7 @@ compare_missing <- function(datacube, dataset = "all", variable = "all") {
   Dataset <- Count <- Variable <- Missing <- 'Percent Missing' <- NULL
   # Select datasets if declared
   if (any(dataset != "all")) {
-    if (length(dataset) < 2) stop("Please declare 2 or more datasets for comparison.")
+    if (length(dataset) < 2) cli::cli_abort("{.arg dataset} must name 2 or more datasets to compare.")
     datacube <- datacube[grepl(paste(dataset, collapse = "|"), names(datacube))]
   }
   all_variables <- unique(unname(unlist(purrr::map(datacube, names))))
@@ -229,9 +270,10 @@ compare_missing <- function(datacube, dataset = "all", variable = "all") {
   out <- purrr::map(datacube, .extract_if_present, all_variables)
   for (n in names(out)) out[[n]]['Dataset'] = n
   out <- do.call(rbind, lapply(out, function(x) {
-    varnames <- names(x)
     dataset <- x[['Dataset']][1]
-    datatype <- unlist(lapply(x, class))
+    x <- x[names(x) != "Dataset"]
+    varnames <- names(x)
+    datatype <- vapply(x, function(z) class(z)[1], character(1))
     counts   <- unlist(lapply(x, length))
     mvalues    <- unlist(lapply(x, function(z) sum(is.na(z))))
     mvaluesper <- round((mvalues / counts) * 100, 2)
@@ -264,6 +306,22 @@ plot.compare_missing <- function(x, ...) {
     theme_classic() +
     theme(axis.text.x = element_text(angle = 90)) +
     labs(x = "datacube", y = "Variable")
+}
+
+# Sorts the values that the datasets give for one unit:
+# "missing" where none gives a value, "unique" where one does,
+# "confirmed" where all values agree, "majority" where one value is
+# more frequent than any other, and "conflict" otherwise.
+# Empty strings count as missing values.
+.categorise <- function(x) {
+  x <- trimws(as.character(x))
+  values <- x[!is.na(x) & x != ""]
+  if (length(values) == 0) return("missing")
+  if (length(values) == 1) return("unique")
+  counts <- table(values)
+  if (length(counts) == 1) return("confirmed")
+  if (max(counts) > 1 && sum(counts == max(counts)) == 1) return("majority")
+  "conflict"
 }
 
 #' Compare categories in 'many' datacubes
@@ -313,13 +371,13 @@ compare_categories <- function(datacube,
                                category = "all") {
   # Step 1: get variables of interest
   if (length(grepl(key[1], purrr::map(datacube, names))) != length(datacube)) {
-    stop("Please declare a key variable present in all datasets in the datacube.")
+    cli::cli_abort("{.arg key} must name a variable in every dataset of the datacube.")
   }
   # Step 2: check if multiple keys for memberships' datacubes
-  if (grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE) &
+  if (any(grepl("membership", deparse(substitute(datacube)), ignore.case = TRUE)) &&
       length(key) == 1) {
-    stop("For memberships datacube please indicate two keys
-         (e.g. key = c('manyID', 'CountryID'))")
+    cli::cli_abort(c("A memberships datacube needs two keys.",
+                     "i" = "E.g. {.code key = c(\"manyID\", \"stateID\")}."))
   }
   # Step 3: get datasets if declared
   if (any(dataset != "all")) {
@@ -357,51 +415,7 @@ compare_categories <- function(datacube,
     col <- purrr::map(datacube, var)
     col <- names(col[lengths(col) != 0])
     colnames(vlb) <- paste0(col, "$", var)
-    value <- NULL
-    if (length(vlb) > 1) {
-      # remove string duplicates and collapse unique values (except NAs)
-      value <- apply(vlb, 1, function(x) {
-        paste(unique(trimws(x), incomparables = c("^NA$", NA_character_)),
-              collapse = "!")
-      })
-      # missing
-      value <- ifelse(stringr::str_count(value, "NA") ==
-                        length(out[vars_to_combine]), "missing", value)
-      # unique
-      value <- ifelse(stringr::str_count(value, "NA") ==
-                        (length(out[vars_to_combine]) - 1), "unique", value)
-      # confirmed (by all datasets in datacube)
-      value <- ifelse(stringr::str_count(value, "\\!") == 0 &
-                        !grepl("^missing$|^unique$", value),
-                      "confirmed", value)
-      # confirmed (by multiple datasets in datacube, other values are NAs)
-      valuec <- lapply(stringr::str_split(value, "!"), function(x) {
-        x[!grepl("^NA$", x) & x != ""]
-      })
-      value <- ifelse(lengths(valuec) == 1 &
-                        !grepl("^missing$|^unique$|^confirmed$", valuec),
-                      "confirmed", value)
-      # conflict (when there are no duplicates, apart from NAs possibly)
-      value <- ifelse(!grepl("^missing$|^unique$|^confirmed$", value) &
-                        stringr::str_count(value, "\\!") ==
-                        (length(out[vars_to_combine]) - 1),
-                      "conflict", value)
-      # open (and close) the values to find if majority or conflict
-      vl <- apply(vlb, 1, function(x) {
-        x <- x[!grepl("^NA$", x) & x != ""]
-        x <- unique(rle(x)$lengths)
-        x
-      })
-      # conflict (an even number of non-NA conflicting obs)
-      value <- ifelse(!grepl("^missing$|^unique$|^confirmed$|^conflict$",
-                             value) & lengths(vl) == 1, "conflict", value)
-      # majority (an unbalanced number of non-NA matching obs)
-      value <- ifelse(!grepl("^missing$|^unique$|^confirmed$|^conflict$",
-                             value), "majority", value)
-    } else {
-      value <- unname(unlist(out[vars_to_combine]))
-      value <- ifelse(is.na(value), "missing", "unique")
-    }
+    value <- apply(vlb, 1, .categorise)
     # fill data frame with variable and presence in datasets
     db <- cbind(db, vlb)
     if (length(value) == nrow(db)) {

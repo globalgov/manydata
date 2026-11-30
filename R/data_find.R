@@ -9,10 +9,12 @@ NULL
 #' @export
 find_ID <- function(df, id_col = "ID"){
   if (!id_col %in% names(df)) {
-    id_col <- names(df)[endsWith(names(df), "ID")][1]
-    if(is.null(id_col)) {
-      stop(paste("The data frame does not contain a", id_col, "column."))
-    }}
+    found <- names(df)[endsWith(names(df), "ID")][1]
+    if(is.na(found)) {
+      cli::cli_abort("The data frame has no {.var {id_col}} column, and no column whose name ends in {.val ID}.")
+    }
+    id_col <- found
+  }
   return(id_col)
 }
 
@@ -27,10 +29,12 @@ getID <- function(datacube){
 #' @export
 find_common_ID <- function(..., id_col = "ID"){
   dfs <- list(...)
-  if(length(dfs) < 2) stop("Please provide at least two data frames to compare.")
-  id_cols <- sapply(dfs, function(df) names(df)[endsWith(names(df), "ID")])
-  id_col <- Reduce(intersect, id_cols)[1]
-  if(is.null(id_col)) stop(paste("The data frame does not contain a common ID column."))
+  if(length(dfs) < 2) cli::cli_abort("Give at least two data frames to compare.")
+  id_cols <- lapply(dfs, function(df) names(df)[endsWith(names(df), "ID")])
+  common <- Reduce(intersect, id_cols)
+  if(id_col %in% common) return(id_col)
+  id_col <- common[1]
+  if(is.na(id_col)) cli::cli_abort("The data frames have no common ID column.")
   return(id_col)
 }
 
@@ -43,10 +47,7 @@ find_common_ID <- function(..., id_col = "ID"){
 #' @return A character vector with condensed dates
 #' @import stringr
 #' @examples
-#' \dontrun{
-#' IEADB <- dplyr::slice_sample(manyenviron::agreements$IEADB, n = 10)
-#' code_dates(IEADB$Title)
-#' }
+#' find_year(c("2001-01-01", "1999-05-05:1999-06-06", "2010"))
 #' @export
 find_year <- function(date) {
   # Step 1: collapse dates
@@ -72,9 +73,9 @@ find_duplicates <- function(df, id_col = "ID"){
   # Find the duplicates for the specified ID column
   non_na_ids <- !is.na(df[[id_col]])
   dupes <- duplicated(df[[id_col]][non_na_ids]) | duplicated(df[[id_col]][non_na_ids], fromLast = TRUE)
-  out <- df[which(non_na_ids)[dupes], ]
+  out <- df[which(non_na_ids)[dupes], , drop = FALSE]
   if(nrow(out)==0){
-    message(paste("There are no duplicate IDs in the", id_col, "column."))
+    cli::cli_inform("There are no duplicate IDs in the {.var {id_col}} column.")
     return(NULL)
   } else out
 }

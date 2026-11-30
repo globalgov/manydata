@@ -48,3 +48,27 @@ test_that("transmutate function works for category", {
 test_that("transmutate drops variables", {
   expect_output(str(transmutate(transp, tmode = bikes + skates)), "1 variable")
 })
+
+test_that("reunite() joins two columns, and keeps one copy where they agree", {
+  expect_equal(reunite(c("a", NA, "c", "d"), c("a", "b", NA, "e")),
+               c("a", "b", "c", "d_e"))
+})
+
+test_that("filter_datacube() keeps the observations current on a date", {
+  out <- filter_datacube(fx_cube, date = messydates::as_messydate("2001-06-01"))
+  expect_equal(out$First$ID, "a")
+  expect_equal(nrow(out$Second), 0)
+})
+
+test_that("filter_datacube() includes the first and last days", {
+  out <- filter_datacube(fx_cube, date = messydates::as_messydate("2001-01-01"))
+  expect_equal(out$First$ID, "a")
+  out <- filter_datacube(fx_cube, date = messydates::as_messydate("2001-12-31"))
+  expect_equal(out$First$ID, "a")
+})
+
+test_that("repaint() fills the missing values of a unit from its other rows", {
+  df <- data.frame(ID = c("a", "a", "b", "b"), V = c(1, NA, NA, NA))
+  out <- repaint(df, "ID", "V")
+  expect_equal(out$V, c(1, 1, NA, NA))
+})
