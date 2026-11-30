@@ -2,7 +2,7 @@
 
 * local R installation, macOS 27.0.1, R 4.6.1
 * macOS Tahoe 26.6.2 (on Github), R 4.6.1
-* Windows Server 2022 x64, build 26100 (on Github), R 4.6.1
+* Windows Server 2025 x64, build 26100 (on Github), R 4.6.1
 * Ubuntu 24.04.5 LTS (on Github), R 4.6.1
 
 ## R CMD check results
