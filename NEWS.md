@@ -1,13 +1,5 @@
 # manydata 1.2.0
 
-## Coding
-
-- Added `code_extend()` with an `embedding` argument for choosing how texts are embedded ("dfm" or "bert")
-- Added `code_extend_dfm()` for extending codes using a document-feature matrix from `{quanteda}`
-  - Removed `code_extend_glove()`; please use `code_extend_dfm()` instead
-- Fixed `code_extend_bert()` erroring when checking existing codes for mismatches
-- Documented the embedding options in sections of the `code_extend()` help page
-
 ## Package
 
 - Removed functions that were deprecated or defunct before 2026:
@@ -16,11 +8,20 @@
   `retrieve_membership_list()`, `data_source()`, `get_packages()`,
   `open_codebook()`, `data_contrast()`, `data_evolution()`, and `plot_releases()`
 - Replaced `{text2vec}` with `{quanteda}` in Suggests
+- Updated CONTRIBUTING, which had long gotten out of date
 - Fixed compatibility with `{messydates}` 1.2.0, whose `mdate` class is now `c("mdate", "vctrs_vctr")`
   - `consolidate()` and the `resolve_*()` functions compare the whole class, and no longer give an error
   - `mreport()` gives one type for each variable, its first class
   - `compare_dimensions()` leaves out missing dates when it finds the earliest and latest dates
   - The `precision()` methods take `...`, as the `{messydates}` generic does
+
+## Coding
+
+- Added `code_extend()` with an `embedding` argument for choosing how texts are embedded ("dfm" or "bert")
+- Added `code_extend_dfm()` for extending codes using a document-feature matrix from `{quanteda}`
+  - Removed `code_extend_glove()`; please use `code_extend_dfm()` instead
+- Fixed `code_extend_bert()` erroring when checking existing codes for mismatches
+- Documented the embedding options in sections of the `code_extend()` help page
 
 # manydata 1.1.4
 
