@@ -22,8 +22,6 @@ A character vector with condensed dates
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-IEADB <- dplyr::slice_sample(manyenviron::agreements$IEADB, n = 10)
-code_dates(IEADB$Title)
-} # }
+find_year(c("2001-01-01", "1999-05-05:1999-06-06", "2010"))
+#> [1] "2001" "1999" "2010"
 ```

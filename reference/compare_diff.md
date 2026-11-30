@@ -57,12 +57,15 @@ differences are found, they are returned as a data frame.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
 df1 <- data.frame(ID = 1:5, Value = letters[1:5])
 df2 <- data.frame(ID = 3:7, Value = letters[3:7])
 compare_new(df1, df2)
+#>   ID Value
+#> 1  1     a
+#> 2  2     b
 compare_new(df1, df1)
-} # }
+#> No differences found.
+#> NULL
 compare_diff(emperors$Wikipedia, emperors$Britannica)
 #>                    Begin         End          
 #> Augustus           "-0026-01-16" "0014-08-19" 
@@ -94,9 +97,7 @@ compare_diff(emperors$Wikipedia, emperors$Britannica)
 #> Maximinus I        "0235-03-20"  "0238-06-15~"
 #> Gordian I          "0238-03-22"  "0238-04-12" 
 #> Gordian II         "0238-03-22"  "0238-04-12" 
-#> Balbinus           "0238-04-22"  "0238-07-29" 
-#> Pupienus           NA            NA           
-#> Gordian III        NA            "0244-02-11" 
+#> Gordian III        "0238-04-22"  "0244-02-11" 
 #> Philip I           "0244-02-14"  "0249-10-01~"
 #> Decius             "0249-10-01~" "0251-06-15~"
 #> Hostilian          "0251-06-15~" "0251-10-01~"

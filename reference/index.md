@@ -98,6 +98,7 @@ datacubes.
 Datasets in ‘many’ packages are updated frequently. These functions
 assist analysts with maintaining their data up to date.
 
-- [`code_extend_glove()`](https://www.manydata.ch/reference/code_extend.md)
+- [`code_extend()`](https://www.manydata.ch/reference/code_extend.md)
+  [`code_extend_dfm()`](https://www.manydata.ch/reference/code_extend.md)
   [`code_extend_bert()`](https://www.manydata.ch/reference/code_extend.md)
   : Extending codes

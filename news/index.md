@@ -1,12 +1,172 @@
 # Changelog
 
+## manydata 1.2.0
+
+### Package
+
+- Changed the licence of the code from CC BY 4.0 to MIT
+- Removed functions that were deprecated or defunct before 2026:
+  `coalesce_compatible()`, `network_map()`, `db_plot()`, `db_comp()`,
+  `retrieve_bilaterals()`, `retrieve_multilaterals()`,
+  `retrieve_links()`, `retrieve_membership_list()`, `data_source()`,
+  `get_packages()`, `open_codebook()`, `data_contrast()`,
+  `data_evolution()`, and `plot_releases()`
+- Replaced [text2vec](http://text2vec.org) with
+  [quanteda](https://quanteda.io) in Suggests
+- Moved [caret](https://github.com/topepo/caret) and
+  [glmnet](https://glmnet.stanford.edu) to Suggests, as only
+  [`code_extend()`](https://www.manydata.ch/reference/code_extend.md)
+  uses them
+- Dropped [ggVennDiagram](https://github.com/gaospecial/ggVennDiagram)
+  from Suggests
+- Updated CONTRIBUTING, which had long gotten out of date
+- Improved messages, warnings, and errors, which now all use
+  [cli](https://cli.r-lib.org)
+- Renamed the test files to `test-<R file>.R`
+- Added a word list for the spell check, which now uses British English
+- Updated the README, which misnamed the `emperors` datasets
+- Updated the examples of
+  [`compare_new()`](https://www.manydata.ch/reference/compare_diff.md)
+  and [`find_year()`](https://www.manydata.ch/reference/find_year.md),
+  which now run
+- Improved the tests with shared fixtures, functional tests, and
+  mutation testing
+  - Coverage rose from 63% to 90%
+- Fixed compatibility with
+  [messydates](https://globalgov.github.io/messydates/) 1.2.0, whose
+  `mdate` class is now `c("mdate", "vctrs_vctr")`
+
+### Calling
+
+- Improved how
+  [`call_packages()`](https://www.manydata.ch/reference/call_packages.md)
+  and
+  [`call_releases()`](https://www.manydata.ch/reference/call_releases.md)
+  use the GitHub API
+  - Answers are kept for the session, so repeated calls do not count
+    again
+  - A `GITHUB_PAT` is used where set, which raises the rate limit
+  - The rate limit error says when the limit resets
+- Fixed
+  [`call_packages()`](https://www.manydata.ch/reference/call_packages.md)
+  - Several package names are installed in turn
+  - `"owner/pkg"` no longer also installs `"globalgov/pkg"`
+  - A package that is not installed no longer gives an error
+  - Nothing is installed where nobody can answer the question
+  - A failed install names the package and how to install it
+- Improved how
+  [`call_sources()`](https://www.manydata.ch/reference/call_sources.md)
+  and
+  [`call_citations()`](https://www.manydata.ch/reference/call_sources.md)
+  find source information
+  - They look first in the package named, as in `manystates::states`
+  - They then look in all loaded packages and installed packages that
+    depend on manydata
+  - They give a message when they find nothing
+
+### Comparing
+
+- Improved
+  [`compare_overlap()`](https://www.manydata.ch/reference/compare_overlap.md),
+  which no longer needs
+  [ggVennDiagram](https://github.com/gaospecial/ggVennDiagram)
+  - Its [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
+    draws the upset plot with [ggplot2](https://ggplot2.tidyverse.org)
+  - The size of each dataset is shown beside its name
+- Fixed
+  [`compare_diff()`](https://www.manydata.ch/reference/compare_diff.md)
+  matching units by row order instead of by ID
+  - Numbers of different widths no longer count as different
+- Fixed
+  [`compare_missing()`](https://www.manydata.ch/reference/compare_missing.md)
+  - It gave the wrong class after an `mdate` variable
+  - It reported its own `Dataset` column as a variable
+- Fixed
+  [`compare_categories()`](https://www.manydata.ch/reference/compare_categories.md)
+  - It errored on a long datacube expression
+  - Empty strings now count as missing values
+  - Values such as “NATO” no longer count as missing
+  - A value that two of three datasets give is a majority, not a
+    conflict
+- Fixed
+  [`compare_dimensions()`](https://www.manydata.ch/reference/compare_dimensions.md)
+  with [messydates](https://globalgov.github.io/messydates/) 1.2.0
+  - Missing dates are left out of the earliest and latest dates
+
+### Consolidating
+
+- Fixed
+  [`consolidate()`](https://www.manydata.ch/reference/consolidate.md)
+  applying a named rule to every variable
+  - E.g. `resolve = c(Value = "max")` changed all the variables
+- Fixed
+  [`consolidate()`](https://www.manydata.ch/reference/consolidate.md)
+  erroring on a long datacube expression
+- Fixed the `resolve_*()` functions for rows with no values
+  - [`resolve_min()`](https://www.manydata.ch/reference/resolving.md)
+    and
+    [`resolve_max()`](https://www.manydata.ch/reference/resolving.md)
+    gave `Inf`
+  - [`resolve_mode()`](https://www.manydata.ch/reference/resolving.md)
+    and
+    [`resolve_random()`](https://www.manydata.ch/reference/resolving.md)
+    dropped the row
+  - [`resolve_precision()`](https://www.manydata.ch/reference/resolving.md)
+    gave a list
+- Fixed
+  [`consolidate()`](https://www.manydata.ch/reference/consolidate.md)
+  and the `resolve_*()` functions with
+  [messydates](https://globalgov.github.io/messydates/) 1.2.0
+  - They compare the whole class, and no longer give an error
+  - The
+    [`precision()`](https://globalgov.github.io/messydates/reference/component_extract.html)
+    methods take `...`, as the
+    [messydates](https://globalgov.github.io/messydates/) generic does
+
+### Wrangling
+
+- Fixed [`find_ID()`](https://www.manydata.ch/reference/find.md) and
+  [`find_common_ID()`](https://www.manydata.ch/reference/find.md) giving
+  `NA` where no ID column is found
+  - [`find_common_ID()`](https://www.manydata.ch/reference/find.md) also
+    works where the data frames share several ID columns
+- Fixed [`find_duplicates()`](https://www.manydata.ch/reference/find.md)
+  on a data frame of one column
+- Fixed [`mreport()`](https://www.manydata.ch/reference/describe.md)
+  with [messydates](https://globalgov.github.io/messydates/) 1.2.0
+  - It gives one type for each variable, its first class
+
+### Maintaining
+
+- Added
+  [`code_extend()`](https://www.manydata.ch/reference/code_extend.md)
+  with an `embedding` argument for choosing how texts are embedded
+  (“dfm” or “bert”)
+- Added
+  [`code_extend_dfm()`](https://www.manydata.ch/reference/code_extend.md)
+  for extending codes using a document-feature matrix from
+  [quanteda](https://quanteda.io)
+  - Removed
+    [`code_extend_glove()`](https://www.manydata.ch/reference/defunct.md);
+    please use
+    [`code_extend_dfm()`](https://www.manydata.ch/reference/code_extend.md)
+    instead
+- Fixed
+  [`code_extend_bert()`](https://www.manydata.ch/reference/code_extend.md)
+  erroring when checking existing codes for mismatches
+- Updated the
+  [`code_extend()`](https://www.manydata.ch/reference/code_extend.md)
+  help page with a section for each embedding option
+
 ## manydata 1.1.4
+
+CRAN release: 2026-10-02
 
 ### Package
 
 - Moved [text2vec](http://text2vec.org) to Suggests because of archival
   of [float](https://github.com/wrathematics/float)
-  - [`code_extend_glove()`](https://www.manydata.ch/reference/code_extend.md)
+  - [`code_extend_glove()`](https://www.manydata.ch/reference/defunct.md)
     now checks whether [text2vec](http://text2vec.org) is installed
 - Suggested packages now only offered for installation in interactive
   sessions
@@ -21,7 +181,7 @@
 ### Data
 
 - Fixed invalid date in `emperors$UNRV` causing an error in
-  [`consolidate()`](https://www.manydata.ch/reference/consolidate.md) eg
+  [`consolidate()`](https://www.manydata.ch/reference/consolidate.md)
 
 ## manydata 1.1.3
 
@@ -67,7 +227,7 @@ CRAN release: 2025-09-30
 - Added [`find_duplicates()`](https://www.manydata.ch/reference/find.md)
   for identifying duplicate observations in datasets
 - Added
-  [`code_extend_glove()`](https://www.manydata.ch/reference/code_extend.md)
+  [`code_extend_glove()`](https://www.manydata.ch/reference/defunct.md)
   and
   [`code_extend_bert()`](https://www.manydata.ch/reference/code_extend.md)
   for extending existing coding to new or missing data
@@ -175,7 +335,7 @@ CRAN release: 2025-03-21
   - Function now wraps `dplyr::pluck()` but adds a citation prompt
 - Improved
   [`consolidate()`](https://www.manydata.ch/reference/consolidate.md)
-  - Improved useability with [cli](https://cli.r-lib.org) progress
+  - Improved usability with [cli](https://cli.r-lib.org) progress
     messages and success alerts
   - Improved speed using [dtplyr](https://dtplyr.tidyverse.org) in place
     of
@@ -303,11 +463,10 @@ CRAN release: 2024-02-22
   - Closed [\#250](https://github.com/globalgov/manydata/issues/250),
     [\#251](https://github.com/globalgov/manydata/issues/251), and
     [\#262](https://github.com/globalgov/manydata/issues/262) by
-    renaming
-    [`get_packages()`](https://www.manydata.ch/reference/defunct.md) to
+    renaming `get_packages()` to
     [`call_packages()`](https://www.manydata.ch/reference/call_packages.md)
     and updating how the function works and look up packages, version
-    updates, and availailabity
+    updates, and availability
   - Closed [\#269](https://github.com/globalgov/manydata/issues/269) and
     \# by adding a
     [`call_sources()`](https://www.manydata.ch/reference/call_sources.md)
@@ -316,9 +475,7 @@ CRAN release: 2024-02-22
   - Closed [\#271](https://github.com/globalgov/manydata/issues/271) by
     updating the `retrieve_` family of functions to `call_` functions
   - Closed [\#283](https://github.com/globalgov/manydata/issues/283) by
-    renaming
-    [`plot_releases()`](https://www.manydata.ch/reference/defunct.md) to
-    `call_releases`
+    renaming `plot_releases()` to `call_releases`
 - Renamed and updated ‘compare\_’ family of functions
   - Closed [\#243](https://github.com/globalgov/manydata/issues/243) and
     [\#257](https://github.com/globalgov/manydata/issues/257) by
@@ -327,8 +484,7 @@ CRAN release: 2024-02-22
     function to compare missing values in datasets in a ‘many’ datacube
   - Closed [\#249](https://github.com/globalgov/manydata/issues/249) and
     [\#253](https://github.com/globalgov/manydata/issues/253) by
-    renaming [`db_plot()`](https://www.manydata.ch/reference/defunct.md)
-    function to
+    renaming `db_plot()` function to
     [`compare_categories()`](https://www.manydata.ch/reference/compare_categories.md)
     and updating variable categories
   - Closed [\#261](https://github.com/globalgov/manydata/issues/261) by
@@ -359,8 +515,8 @@ CRAN release: 2022-11-19
 - Updated
   [`consolidate()`](https://www.manydata.ch/reference/consolidate.md) to
   require two keys when joining memberships’ databases
-- Updated [`db_comp()`](https://www.manydata.ch/reference/defunct.md) to
-  follow consolidation defaults for memberships’ databases
+- Updated `db_comp()` to follow consolidation defaults for memberships’
+  databases
 - Closed [\#231](https://github.com/globalgov/manydata/issues/231) by
   adding a `retrieve_texts()` function to retrieve treaty texts from
   other ‘many’ packages
@@ -372,9 +528,8 @@ CRAN release: 2022-11-11
 ### Package
 
 - Added ‘RDataTmp’ files to Rbuildignore and .gitignore
-- Updated
-  [`data_evolution()`](https://www.manydata.ch/reference/defunct.md) to
-  use [`inherits()`](https://rdrr.io/r/base/class.html) instead of
+- Updated `data_evolution()` to use
+  [`inherits()`](https://rdrr.io/r/base/class.html) instead of
   [`class()`](https://rdrr.io/r/base/class.html) for condition
   comparison
 
@@ -394,39 +549,27 @@ CRAN release: 2022-11-11
 ### Connection
 
 - Closed [\#134](https://github.com/globalgov/manydata/issues/134) by
-  adding a
-  [`data_evolution()`](https://www.manydata.ch/reference/defunct.md)
-  function to the report family of functions that gets original
-  datasets, if available, or opens the preparation scripts, if not
-  available
+  adding a `data_evolution()` function to the report family of functions
+  that gets original datasets, if available, or opens the preparation
+  scripts, if not available
 - Added ‘db_profile’ family of functions to visualise databases
   - Closed [\#214](https://github.com/globalgov/manydata/issues/214) by
-    adding [`db_plot()`](https://www.manydata.ch/reference/defunct.md)
-    function to plot a profile of the database to facilitate comparison
-    of matched observations across datasets
+    adding `db_plot()` function to plot a profile of the database to
+    facilitate comparison of matched observations across datasets
   - Closed [\#224](https://github.com/globalgov/manydata/issues/224) by
-    adding [`db_comp()`](https://www.manydata.ch/reference/defunct.md)
-    function that creates a tibble of the database to facilitate
-    comparison of matched observations across datasets
-- Updated
-  [`get_packages()`](https://www.manydata.ch/reference/defunct.md)
-  function
+    adding `db_comp()` function that creates a tibble of the database to
+    facilitate comparison of matched observations across datasets
+- Updated `get_packages()` function
   - Closed [\#215](https://github.com/globalgov/manydata/issues/215) by
-    making
-    [`get_packages()`](https://www.manydata.ch/reference/defunct.md)
-    interactive so that users can chose which branch to download
+    making `get_packages()` interactive so that users can chose which
+    branch to download
   - Closed [\#219](https://github.com/globalgov/manydata/issues/219) by
-    improving
-    [`get_packages()`](https://www.manydata.ch/reference/defunct.md)
-    printing
-  - Updated
-    [`get_packages()`](https://www.manydata.ch/reference/defunct.md) and
-    [`plot_releases()`](https://www.manydata.ch/reference/defunct.md) to
-    use [messydates](https://globalgov.github.io/messydates/), instead
-    of [lubridate](https://lubridate.tidyverse.org), for dates coercion
+    improving `get_packages()` printing
+  - Updated `get_packages()` and `plot_releases()` to use
+    [messydates](https://globalgov.github.io/messydates/), instead of
+    [lubridate](https://lubridate.tidyverse.org), for dates coercion
 - Closed [\#222](https://github.com/globalgov/manydata/issues/222) by
-  adding [`network_map()`](https://www.manydata.ch/reference/defunct.md)
-  function for plotting geographical networks
+  adding `network_map()` function for plotting geographical networks
 - Updated
   [`consolidate()`](https://www.manydata.ch/reference/consolidate.md)function
   to make function over 20 times faster
@@ -440,13 +583,10 @@ CRAN release: 2022-11-11
     more concise to avoid running into memory limits
   - Closed [\#228](https://github.com/globalgov/manydata/issues/228) and
     [\#232](https://github.com/globalgov/manydata/issues/232) by
-    replacing
-    [`coalesce_compatible()`](https://www.manydata.ch/reference/defunct.md)
-    for a faster approach to coalescing compatible missing observations
-    that relies on `zoo::na.locf()`
-  - Made
-    [`coalesce_compatible()`](https://www.manydata.ch/reference/defunct.md)
-    function defunct
+    replacing `coalesce_compatible()` for a faster approach to
+    coalescing compatible missing observations that relies on
+    `zoo::na.locf()`
+  - Made `coalesce_compatible()` function defunct
 
 ## manydata 0.7.5
 
@@ -477,13 +617,11 @@ CRAN release: 2022-04-01
 
 ### Connection
 
-- Updated how the
-  [`get_packages()`](https://www.manydata.ch/reference/defunct.md)
-  function identifies installed packages to avoid using
+- Updated how the `get_packages()` function identifies installed
+  packages to avoid using
   [`installed.packages()`](https://rdrr.io/r/utils/installed.packages.html)
-- Updated documentation for
-  [`coalesce_compatible()`](https://www.manydata.ch/reference/defunct.md)
-  function to include the returns
+- Updated documentation for `coalesce_compatible()` function to include
+  the returns
 
 ## manydata 0.7.2
 
@@ -580,8 +718,7 @@ CRAN release: 2022-04-01
     different variables
 - Closed [\#188](https://github.com/globalgov/manydata/issues/188) by
   adding more informative warnings for GitHub download limits for
-  [`get_packages()`](https://www.manydata.ch/reference/defunct.md)
-  function
+  `get_packages()` function
 - Added extraction functions to generate edgelists from agreements
   membership datasets
   - Added `extract_bilaterals()` for extracting adjacency edgelist for

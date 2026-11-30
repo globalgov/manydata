@@ -1,6 +1,6 @@
 # Resolving multiple observations of the same variable into one
 
-This family of functions provides row-wise summarization for data frames
+This family of functions provides row-wise summarisation for data frames
 or tibbles, returning a single value per row based on specified columns.
 They are useful for tasks like extracting typical or summary values from
 multiple variables, simplifying wide data structures, and imputing
@@ -126,7 +126,7 @@ resolve_min(test)
 resolve_max(test)
 #> [1] 1.0 6.0 4.1
 resolve_random(test)
-#> [1] 1 3 3
+#> [1] 1 6 3
 resolve_precision(test)
 #> [1] 1.0 3.3 4.1
 resolve_mean(test)

@@ -30,6 +30,6 @@ find_duplicates(df, id_col = "ID")
 
 ``` r
 find_duplicates(emperors$Wikipedia)
-#> There are no duplicate IDs in the ID column.
+#> There are no duplicate IDs in the `ID` column.
 #> NULL
 ```

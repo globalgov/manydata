@@ -19,7 +19,9 @@ call_citations(x, output = c("console", "help"))
 
 - x:
 
-  A datacube or dataset
+  A datacube or dataset, e.g. `emperors`, `manystates::states`, or
+  `manystates::states$COW`. Naming the package helps the function find
+  the information where the package is not loaded.
 
 - output:
 

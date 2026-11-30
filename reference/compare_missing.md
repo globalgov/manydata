@@ -49,7 +49,7 @@ Other compare\_:
 ``` r
 # \donttest{
 compare_missing(emperors)
-#> # A tibble: 24 × 6
+#> # A tibble: 21 × 6
 #>    Variable  Dataset    Class     Count Missing `Percent Missing`
 #>    <chr>     <chr>      <chr>     <dbl>   <dbl>             <dbl>
 #>  1 Begin     Wikipedia  mdate        69       0              0   
@@ -59,10 +59,10 @@ compare_missing(emperors)
 #>  5 Birth     UNRV       mdate        98      24             24.5 
 #>  6 Cause     Wikipedia  character    69       1              1.45
 #>  7 CityBirth Wikipedia  character    69      18             26.1 
-#>  8 Dataset   Wikipedia  character    69       0              0   
-#>  9 Dataset   UNRV       character    98       0              0   
-#> 10 Dataset   Britannica character    87       0              0   
-#> # ℹ 14 more rows
+#>  8 Death     Wikipedia  mdate        69       1              1.45
+#>  9 Death     UNRV       mdate        98       1              1.02
+#> 10 Dynasty   Wikipedia  character    69       1              1.45
+#> # ℹ 11 more rows
 plot(compare_missing(emperors))
 
 # }

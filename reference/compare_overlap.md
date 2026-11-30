@@ -25,8 +25,12 @@ compare_overlap(datacube, dataset = "all", key = NULL)
 
 ## Value
 
-`compare_overlap()` returns a tibble with information about each dataset
-and the number of overlapping observations.
+`compare_overlap()` returns a list with the keys of each dataset, of
+class `compare_overlap`. Its
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method draws an
+upset plot: a bar for each combination of datasets that share
+observations, with the datasets of each combination marked by dots
+below, and the number of observations in each dataset beside its name.
 
 ## Details
 
@@ -43,7 +47,6 @@ Other compare\_:
 ## Examples
 
 ``` r
-# \donttest{
 compare_overlap(emperors, key = "ID")
 #> $Wikipedia
 #>  [1] "Augustus"           "Tiberius"           "Caligula"          
@@ -139,6 +142,4 @@ compare_overlap(emperors, key = "ID")
 #> attr(,"class")
 #> [1] "compare_overlap" "list"           
 plot(compare_overlap(emperors, key = "ID"))
-
-# }
 ```

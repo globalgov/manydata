@@ -153,12 +153,6 @@ consolidate(emperors, join = "inner", resolve = "min", key = "ID")
 #> ✔ Resolved 2 related variables into `FullName`.
 #> Found 12 conflicts to resolve by `min()`...
 
-#> Warning: There were 4 warnings in `mutate()`.
-#> The first warning was:
-#> ℹ In argument: `Birth = get(funny)(out, all_of(vars))`.
-#> Caused by warning in `min()`:
-#> ! no non-missing arguments, returning NA
-#> ℹ Run `dplyr::last_dplyr_warnings()` to see the 3 remaining warnings.
 #> ✔ Resolved 2 related variables into `Birth`.
 #> Found 12 conflicts to resolve by `min()`...
 
@@ -199,33 +193,15 @@ consolidate(emperors, join = "left", resolve = "max", key = "ID")
 #> ✔ Resolved 3 related variables into `End`.
 #> Found 12 conflicts to resolve by `max()`...
 
-#> Warning: There was 1 warning in `mutate()`.
-#> ℹ In argument: `FullName = get(funny)(out, all_of(vars))`.
-#> Caused by warning in `max()`:
-#> ! no non-missing arguments, returning NA
 #> ✔ Resolved 2 related variables into `FullName`.
 #> Found 12 conflicts to resolve by `max()`...
 
-#> Warning: There were 6 warnings in `mutate()`.
-#> The first warning was:
-#> ℹ In argument: `Birth = get(funny)(out, all_of(vars))`.
-#> Caused by warning in `max()`:
-#> ! no non-missing arguments, returning NA
-#> ℹ Run `dplyr::last_dplyr_warnings()` to see the 5 remaining warnings.
 #> ✔ Resolved 2 related variables into `Birth`.
 #> Found 12 conflicts to resolve by `max()`...
 
-#> Warning: There was 1 warning in `mutate()`.
-#> ℹ In argument: `Death = get(funny)(out, all_of(vars))`.
-#> Caused by warning in `max()`:
-#> ! no non-missing arguments, returning NA
 #> ✔ Resolved 2 related variables into `Death`.
 #> Found 12 conflicts to resolve by `max()`...
 
-#> Warning: There was 1 warning in `mutate()`.
-#> ℹ In argument: `Dynasty = get(funny)(out, all_of(vars))`.
-#> Caused by warning in `max()`:
-#> ! no non-missing arguments, returning NA
 #> ✔ Resolved 2 related variables into `Dynasty`.
 #> Found 12 conflicts to resolve by `max()`...
 

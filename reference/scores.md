@@ -69,9 +69,10 @@ means to data consumers. Journal of Management Information Systems,
 
 ``` r
 score_dataset(emperors)
-#> Missing values per variable: FullName: 1, Birth: 6, Death: 1, CityBirth: 18, ProvinceBirth: 1, Rise: 1, Cause: 1, Killer: 1, Dynasty: 1, Era: 1, Notes: 23
+#> Missing values per variable: FullName: 1, Birth: 6, Death: 1, CityBirth: 18,
+#> ProvinceBirth: 1, Rise: 1, Cause: 1, Killer: 1, Dynasty: 1, Era: 1, Notes: 23
 #> Missing values per variable: Birth: 24, Death: 1, FullName: 5, Dynasty: 37
-#> Missing values per variable: 
+#> Missing values per variable:
 #>  Wikipedia       UNRV Britannica 
 #>        842        521        174 
 score_obs_no(emperors)
@@ -81,14 +82,16 @@ score_var_no(emperors)
 #>  Wikipedia       UNRV Britannica 
 #>         13          6          2 
 score_completeness(emperors)
-#> Missing values per variable: FullName: 1, Birth: 6, Death: 1, CityBirth: 18, ProvinceBirth: 1, Rise: 1, Cause: 1, Killer: 1, Dynasty: 1, Era: 1, Notes: 23
+#> Missing values per variable: FullName: 1, Birth: 6, Death: 1, CityBirth: 18,
+#> ProvinceBirth: 1, Rise: 1, Cause: 1, Killer: 1, Dynasty: 1, Era: 1, Notes: 23
 #> Missing values per variable: Birth: 24, Death: 1, FullName: 5, Dynasty: 37
-#> Missing values per variable: 
+#> Missing values per variable:
 #>  Wikipedia       UNRV Britannica 
 #>  0.9386845  0.8860544  1.0000000 
 score_date_consistency(emperors)
 #> All date pairs are valid (End > Begin).
-#> There are 17 potentially invalid date pairs (End <= Begin). This is 17.35% of the data. Please check the Begin and End dates for correctness.
+#> There are 17 potentially invalid date pairs (End <= Begin).
+#> ℹ This is 17.35% of the data. Please check the `Begin` and `End` dates.
 #>                   ID      Begin        End
 #> 7               Otho 0069-12-31 0069-01-01
 #> 8          Vitellius 0069-12-31 0069-01-01
@@ -107,7 +110,8 @@ score_date_consistency(emperors)
 #> 85 Petronius Maximus 0455-12-31 0455-01-01
 #> 91          Olybrius 0472-12-31 0472-01-01
 #> 93            Leo II 0474-12-31 0474-01-01
-#> There are 5 potentially invalid date pairs (End <= Begin). This is 5.75% of the data. Please check the Begin and End dates for correctness.
+#> There are 5 potentially invalid date pairs (End <= Begin).
+#> ℹ This is 5.75% of the data. Please check the `Begin` and `End` dates.
 #>                 ID      Begin        End
 #> 35       Hostilian 0251-12-31 0251-01-01
 #> 37        Aemilian 0253-12-31 0253-01-01
@@ -117,18 +121,18 @@ score_date_consistency(emperors)
 #>  Wikipedia       UNRV Britannica 
 #> 0.00000000 0.17346939 0.05747126 
 score_date_scope(emperors)
-#> The total time scope is 163493 days, from -26-01-16 to 421-09-02
-#> The total time scope is 199421 days, from -27-01-01 to 518-12-31
-#> The total time scope is 191021 days, from -31-01-01 to 491-12-31
+#> The total time scope is 163493 days, from -26-01-16 to 421-09-02.
+#> The total time scope is 199421 days, from -27-01-01 to 518-12-31.
+#> The total time scope is 191021 days, from -31-01-01 to 491-12-31.
 #>  Wikipedia       UNRV Britannica 
 #>     163493     199421     191021 
 score_obs_info(emperors)
-#> There are no duplicate IDs in the ID column.
-#> There are no duplicate IDs in the ID column.
-#> There are no duplicate IDs in the ID column.
-#> There are no duplicate IDs in the ID column.
-#> There are no duplicate IDs in the ID column.
-#> There are no duplicate IDs in the ID column.
+#> There are no duplicate IDs in the `ID` column.
+#> There are no duplicate IDs in the `ID` column.
+#> There are no duplicate IDs in the `ID` column.
+#> There are no duplicate IDs in the `ID` column.
+#> There are no duplicate IDs in the `ID` column.
+#> There are no duplicate IDs in the `ID` column.
 #>  Wikipedia       UNRV Britannica 
 #>          0          0          0 
 score_var_info(emperors)
