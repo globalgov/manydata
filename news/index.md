@@ -2,6 +2,8 @@
 
 ## manydata 1.2.0
 
+CRAN release: 2026-11-30
+
 ### Package
 
 - Changed the licence of the code from CC BY 4.0 to MIT
